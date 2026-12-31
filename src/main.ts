@@ -1,7 +1,7 @@
 import '@fontsource/questrial/latin-400.css';
 import './style.css';
 import { products } from './products';
-import { dispatch, handoff, plan, replay } from './pulse';
+import { dispatch, handoff, plan } from './pulse';
 import { stories } from './stories';
 import { sunrise } from './sunrise';
 import { sunset } from './sunset';
@@ -19,7 +19,6 @@ handoff(find('[data-handoff]'), calm);
 products(find('[data-products]'), {
   plan: plan(find('[data-plan]')),
   dispatch: dispatch(find('[data-dispatch]'), calm),
-  replay: replay(find('[data-replay]'), calm),
 });
 
 /* Navigation: clear over the sunrise, then hides on the way down and returns on the way up. */

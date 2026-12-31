@@ -1,0 +1,13 @@
+.replay { background: #cdbfb4; border-radius: var(--curve) 0 0 0; }
+.replay canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.replay-tint { position: absolute; inset: 0; background: var(--tint, #fff); mix-blend-mode: multiply; }
+.replay-arc { position: absolute; inset: 0; width: 100%; height: 100%; }
+.replay-arc path { fill: none; stroke: var(--white); stroke-width: 3; stroke-dasharray: 2 10; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.replay-sun { position: absolute; left: calc(10% + var(--t, 1) * 80%); top: calc(var(--y, 34) * 1%); width: 104px; translate: -50% -50%; color: var(--ink); pointer-events: none; }
+.replay-sun svg { width: 100%; fill: var(--sun, #f47c00); transition: scale 0.4s var(--ease); }
+.replay input:hover ~ .replay-sun svg { scale: 1.1; }
+.replay-sun b { position: absolute; top: calc(100% + 6px); left: 50%; translate: -50%; font-weight: 400; font-size: 19px; line-height: 1; padding: 8px 14px 8px 11px; background: var(--white); border-radius: 0 18px 18px 0; white-space: nowrap; }
+.replay input { position: absolute; inset: 0 5% auto; width: 90%; height: 50%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.replay:has(input:focus-visible) .replay-sun svg { outline: 4px solid var(--white); outline-offset: 4px; border-radius: 50%; }
+  .replay-sun { width: 72px; }
+  .replay-sun b { font-size: 17px; }

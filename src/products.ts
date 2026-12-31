@@ -72,5 +72,8 @@ export function products(host: HTMLElement, onShow: Hooks) {
     onShow[items[shown].id]?.();
   }, { rootMargin: '-35% 0px' }).observe(tabs.parentElement!);
   const start = items.findIndex((x) => `#${x.id}` === location.hash);
-  if (start >= 0) go(start, 'instant');
+  if (start < 0) return;
+  go(start, 'instant');
+  // The browser makes its own jump to the link once the page has loaded. Settle on the right step after it.
+  addEventListener('load', () => setTimeout(() => go(start, 'instant')), { once: true });
 }
