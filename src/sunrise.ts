@@ -1,133 +1,168 @@
-import ramp from './ramp.json';
-import { clamp, drawMark, gradientAt, lerp, span } from './mark';
-import { scene } from './scene';
+import skyline from './skyline.json';
+import { clamp, drawMark, gradientAt, lerp, mix, span } from './mark';
 
-const FRAMES = ramp.skyline.length;
-const COLS = ramp.skyline[0].length;
-const SKY = '#e9ddd3';
-const url = (i: number, sharp = false) => `${import.meta.env.BASE_URL}ramp/${sharp ? 'sharp/' : ''}${String(i).padStart(2, '0')}.webp`;
+/**
+ * The opening. Pattern's ramp video plays by itself, whole tarmac in view. Scrolling tilts up to the sky,
+ * where the sun, built from the logo's quarter-circles, rises from behind the terminal and becomes the logo.
+ */
+const { fps, lines, horizon: HORIZON } = skyline;
+const COLS = lines[0].length;
+const UNIT = 2160; // skyline values are stored as rows of a 2160-row frame
+const FADE = 1; // seconds of dissolve where the video loops
+
+type Shot = { source: CanvasImageSource; time: number };
 
 export function sunrise(host: HTMLElement, calm: boolean) {
   const canvas = host.querySelector('canvas')!;
-  const images: (HTMLImageElement | undefined)[] = [];
-  const step = matchMedia('(max-width: 860px)').matches ? 2 : 1;
+  const ctx = canvas.getContext('2d')!;
+  const layer = document.createElement('canvas');
+  const layerCtx = layer.getContext('2d')!;
+  const poster = host.querySelector<HTMLImageElement>('.stage-still')!;
+  const videos = [...host.querySelectorAll('video')];
+  const button = host.querySelector<HTMLButtonElement>('[data-pause]')!;
 
-  // Light frames play while scrolling. When the page rests, a sharper copy of that one frame fades in.
-  const thrifty = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true;
-  let sharp: { frame: number; img: HTMLImageElement; alpha: number } | null = null;
-  let rest = 0;
-  const sharpen = (frame: number) => {
-    const img = new Image();
-    img.src = url(frame, true);
-    img.decode().then(() => {
-      if (frame !== current) return;
-      sharp = { frame, img, alpha: calm ? 1 : 0 };
-      const t0 = performance.now();
-      const fade = (now: number) => {
-        if (sharp?.img !== img) return;
-        sharp.alpha = calm ? 1 : clamp((now - t0) / 260);
-        stage.repaint();
-        if (sharp.alpha < 1) requestAnimationFrame(fade);
-      };
-      requestAnimationFrame(fade);
-    }).catch(() => {});
-  };
-  let current = -1;
+  let w = 0, h = 0, dpr = 1, p = calm ? 0 : -1, near = true, paused = calm, lead = 0, stamp = '';
 
-  const nearest = (f: number) => {
-    for (let d = 0; d < FRAMES; d++) {
-      if (images[f - d]) return f - d;
-      if (images[f + d]) return f + d;
-    }
-    return -1;
+  const measure = () => {
+    const r = canvas.getBoundingClientRect();
+    w = r.width; h = r.height; dpr = Math.min(devicePixelRatio || 1, 2);
+    for (const c of [canvas, layer]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+    for (const c of [ctx, layerCtx]) { c.setTransform(dpr, 0, 0, dpr, 0, 0); c.imageSmoothingQuality = 'high'; }
+    stamp = '';
   };
 
-  const draw = (ctx: CanvasRenderingContext2D, w: number, h: number, p: number) => {
-    const f = nearest(Math.round(clamp(p / 0.9) * (FRAMES - 1)));
-    if (f < 0) return;
-    const img = images[f]!;
-    const line = ramp.skyline[f];
-    const wide = w / h > 1;
+  const frameAt = (t: number) => Math.min(lines.length - 1, Math.max(0, Math.floor(t * fps)));
+  const horizonAt = (t: number) => {
+    const f = clamp(t * fps, 0, HORIZON.length - 1), i = Math.floor(f);
+    return lerp(HORIZON[i], HORIZON[Math.min(HORIZON.length - 1, i + 1)], f - i) / UNIT;
+  };
 
-    // The video is placed by its horizon, so the ground stays put while the camera rises.
-    const ih = Math.max((1.16 * w * 9) / 16, 0.8 * h);
+  const stage = () => {
+    const wide = w > h;
+    const tilt = span(p, 0, 0.7);
+    // Roofline height on screen: high at first so the robots fill the view, lower once the logo needs the sky.
+    const roof = lerp(wide ? 0.52 : 0.62, wide ? 0.66 : 0.76, tilt) * h;
+    const ih = Math.max((w * 9) / 16, (h * (1 - (wide ? 0.52 : 0.62))) / 0.64);
     const iw = (ih * 16) / 9;
-    const left = wide ? w - iw : clamp(w / 2 - iw * 0.62, w - iw, 0);
-    const horizon = lerp(wide ? 0.69 : 0.76, wide ? 0.74 : 0.78, span(p, 0, 0.8)) * h;
-    const top = horizon - line[Math.round(COLS * 0.767)] * ih;
+    return { wide, roof, ih, iw, left: clamp(w / 2 - iw * 0.57, w - iw, 0) };
+  };
 
-    ctx.imageSmoothingQuality = 'high';
-    ctx.fillStyle = SKY;
-    ctx.fillRect(0, 0, w, h);
-    if (sharp?.frame !== f) sharp = null;
-    if (sharp?.alpha !== 1) ctx.drawImage(img, left, top, iw, ih);
-    if (sharp) {
-      ctx.globalAlpha = sharp.alpha;
-      ctx.drawImage(sharp.img, left, top, iw, ih);
+  const skyAt = (y: number, day: number) => mix('#e9ddd3', mix('#b9d4ff', '#eaf2ff', y), day);
+
+  /** One video frame with the sky painted in behind the roof. */
+  const paint = (c: CanvasRenderingContext2D, shot: Shot, s: ReturnType<typeof stage>) => {
+    const ref = horizonAt(shot.time), top = s.roof - ref * s.ih, line = lines[frameAt(shot.time)];
+    const day = span(p, 0.45, 0.85);
+    c.globalAlpha = 1;
+    c.fillStyle = skyAt(0, day);
+    c.fillRect(0, 0, w, h);
+    c.drawImage(shot.source, s.left, top, s.iw, s.ih);
+    if (day > 0) {
+      c.save();
+      c.beginPath();
+      c.moveTo(0, 0);
+      for (let i = 0; i < COLS; i++) c.lineTo(s.left + (i / (COLS - 1)) * s.iw, s.roof + (line[i] / UNIT - ref) * s.ih);
+      c.lineTo(w, 0);
+      c.clip();
+      const g = c.createLinearGradient(0, 0, 0, s.roof);
+      g.addColorStop(0, '#b9d4ff');
+      g.addColorStop(1, '#eaf2ff');
+      c.globalAlpha = day;
+      c.fillStyle = g;
+      c.fillRect(0, 0, w, s.roof + 40);
+      c.restore();
+    }
+    // Clear sky behind the words. It closes down once the big flight tag starts to drop through it.
+    const closed = span(shot.time, 1.6, 2.6);
+    const from = s.roof - s.ih * lerp(0.2, 0.115, closed), to = s.roof - s.ih * lerp(0.13, 0.03, closed);
+    const veil = c.createLinearGradient(0, from, 0, to);
+    veil.addColorStop(0, skyAt(from / s.roof, day));
+    veil.addColorStop(1, skyAt(to / s.roof, day) + '00');
+    c.fillStyle = veil;
+    c.fillRect(0, from, w, to - from);
+    const above = c.createLinearGradient(0, 0, 0, from);
+    above.addColorStop(0, skyAt(0, day));
+    above.addColorStop(1, skyAt(from / s.roof, day));
+    c.fillStyle = above;
+    c.fillRect(0, 0, w, from + 1);
+  };
+
+  const draw = (a: Shot, b: Shot | null, k: number) => {
+    const s = stage();
+    paint(ctx, a, s);
+    if (b && k > 0) {
+      paint(layerCtx, b, s);
+      ctx.globalAlpha = k;
+      ctx.drawImage(layer, 0, 0, w, h);
       ctx.globalAlpha = 1;
     }
-    current = f;
-    clearTimeout(rest);
-    const pixels = iw * Math.min(devicePixelRatio || 1, 2);
-    if (!sharp && !thrifty && pixels > img.naturalWidth * 1.05) rest = window.setTimeout(sharpen, 140, f);
-    const fade = ctx.createLinearGradient(0, top, 0, top + ih * 0.16);
-    fade.addColorStop(0, SKY);
-    fade.addColorStop(1, SKY + '00');
-    ctx.fillStyle = fade;
-    ctx.fillRect(0, top - 1, w, ih * 0.16 + 1);
-
-    // Everything in the sky is cut off by the terminal roof, so the sun really rises from behind it.
+    const la = lines[frameAt(a.time)], ra = horizonAt(a.time);
+    const lb = b ? lines[frameAt(b.time)] : la, rb = b ? horizonAt(b.time) : ra;
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    for (let c = 0; c < COLS; c++) ctx.lineTo(left + (c / (COLS - 1)) * iw, top + line[c] * ih);
+    for (let i = 0; i < COLS; i++) ctx.lineTo(s.left + (i / (COLS - 1)) * s.iw, s.roof + lerp(la[i] / UNIT - ra, lb[i] / UNIT - rb, b ? k : 0) * s.ih);
     ctx.lineTo(w, 0);
-    ctx.closePath();
     ctx.clip();
-
-    const day = span(p, 0.55, 0.9);
-    if (day > 0) {
-      const g = ctx.createLinearGradient(0, 0, 0, horizon);
-      g.addColorStop(0, '#b9d4ff');
-      g.addColorStop(1, '#eaf2ff');
-      ctx.globalAlpha = day;
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, w, h);
-      ctx.globalAlpha = 1;
-    }
-
     const rise = span(p, 0, 0.5);
-    const r0 = wide ? Math.min(0.24 * w, 0.37 * h) : Math.min(0.38 * w, 0.2 * h);
-    const r1 = wide ? Math.min(0.12 * w, (horizon - 130) / 3.15) : Math.min(0.15 * w, 0.065 * h);
-    const size = lerp(r0, r1, rise);
-    const x = wide ? w * lerp(0.77, 0.81, rise) : w * lerp(0.6, 0.79, rise);
-    const y = lerp(horizon + 2, wide ? 100 + r1 * 1.05 : horizon - r1 * 2.15, rise);
+    const r0 = s.wide ? Math.min(0.2 * w, 0.31 * h) : Math.min(0.36 * w, 0.14 * h);
+    const r1 = s.wide ? Math.min(0.12 * w, (0.66 * h - 112) / 3.1) : Math.min(0.15 * w, 0.065 * h);
+    const end = s.wide ? 100 + r1 * 1.05 : 0.76 * h - r1 * 2.15;
     drawMark(ctx, {
-      x, y, size,
+      x: w * lerp(s.wide ? 0.78 : 0.62, s.wide ? 0.81 : 0.79, rise),
+      y: lerp(s.roof + 2, end, rise),
+      size: lerp(r0, r1, rise),
       form: clamp((p - 0.42) / 0.45),
       from: gradientAt([[0, '#f47c00'], [0.3, '#ff9d00'], [0.55, '#ffb800']], p),
       to: '#3581fa',
     });
     ctx.restore();
+    host.classList.add('drawn');
   };
 
-  const stage = scene(host, canvas, draw, calm ? 0 : null);
+  const play = (v: HTMLVideoElement) => { void v.play().catch(() => {}); };
 
-  const load = (i: number) => new Promise<void>((done) => {
-    const img = new Image();
-    img.onload = () => { images[i] = img; done(); };
-    img.onerror = () => done();
-    img.src = url(i);
-  });
+  const tick = () => {
+    if (!near) return;
+    requestAnimationFrame(tick);
+    const r = host.getBoundingClientRect();
+    const target = calm ? 0 : clamp(-r.top / Math.max(1, r.height - innerHeight));
+    p = p < 0 ? target : Math.abs(target - p) < 0.0004 ? target : p + (target - p) * 0.14;
 
-  load(0).then(async () => {
-    stage.repaint();
-    host.classList.add('drawn');
-    if (calm) return;
-    // Coarse pass first, so an early scroll already moves, then fill in between.
-    const order = [8, 4, 2, 1].filter((s) => s >= step).flatMap((s) => Array.from({ length: FRAMES }, (_, i) => i).filter((i) => i % s === 0));
-    const todo = [...new Set([...order, FRAMES - 1])].filter((i) => i !== 0);
-    const worker = async () => { while (todo.length) { await load(todo.shift()!); if (host.getBoundingClientRect().bottom > 0) stage.repaint(); } };
-    await Promise.all([worker(), worker(), worker(), worker()]);
-  });
+    const a = videos[lead], b = videos[1 - lead];
+    const ready = !calm && a.readyState >= 2 && a.currentTime > 0;
+    const left = ready ? a.duration - a.currentTime : Infinity;
+    if (left < FADE && b.paused && !paused) { b.currentTime = 0; play(b); }
+    const blending = left < FADE && b.readyState >= 2;
+    const now = `${p.toFixed(5)}|${ready ? a.currentTime : 'poster'}|${blending ? b.currentTime : ''}`;
+    if (now === stamp) return;
+    stamp = now;
+    if (ready) draw({ source: a, time: a.currentTime }, blending ? { source: b, time: b.currentTime } : null, blending ? span(1 - left / FADE, 0, 0.92) : 0);
+    else if (poster.complete && poster.naturalWidth) draw({ source: poster, time: 0 }, null, 0);
+    else stamp = '';
+    if (ready && (a.ended || left < 0.05) && blending) { a.pause(); lead = 1 - lead; }
+  };
+
+  const setPaused = (stop: boolean) => {
+    paused = stop;
+    button.setAttribute('aria-label', stop ? 'Play video' : 'Pause video');
+    button.classList.toggle('stopped', stop);
+    if (stop) videos.forEach((v) => v.pause()); else play(videos[lead]);
+  };
+  button.addEventListener('click', () => setPaused(!paused));
+
+  measure();
+  new ResizeObserver(measure).observe(canvas);
+  new IntersectionObserver(([e]) => {
+    const was = near;
+    near = e.isIntersecting;
+    if (near) { if (!paused) play(videos[lead]); if (!was) requestAnimationFrame(tick); } else videos.forEach((v) => v.pause());
+  }).observe(host);
+  requestAnimationFrame(tick);
+
+  if (calm) return;
+  // Phones get the lighter file. Both players share it, so it only downloads once.
+  const file = `${import.meta.env.BASE_URL}media/${innerWidth > 860 ? 'ramp' : 'ramp-small'}.mp4`;
+  videos.forEach((v) => { v.src = file; v.muted = true; v.load(); });
+  videos[0].addEventListener('canplay', () => { if (near && !paused) play(videos[lead]); }, { once: true });
 }

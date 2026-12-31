@@ -1,5 +1,6 @@
 import '@fontsource/questrial/latin-400.css';
 import './style.css';
+import { products } from './products';
 import { sunrise } from './sunrise';
 import { sunset } from './sunset';
 
@@ -11,6 +12,7 @@ const find = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 
 sunrise(find('[data-sunrise]'), calm);
 sunset(find('[data-sunset]'), calm);
+products(find('[data-products]'));
 
 /* Navigation: clear over the sunrise, then hides on the way down and returns on the way up. */
 const nav = find('[data-nav]');
