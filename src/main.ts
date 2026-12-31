@@ -48,6 +48,9 @@ const onScroll = () => {
   const y = scrollY;
   const pastSunrise = calm ? y > 40 : sunriseHost.getBoundingClientRect().bottom < innerHeight - 8;
   const night = sunsetHost.getBoundingClientRect().bottom < innerHeight * 0.6;
+  // On arrival there is only the headline. The bar and the rest of the words come in with the first scroll.
+  root.classList.toggle('moved', y > innerHeight * 0.08 || menu.classList.contains('open'));
+  root.classList.toggle('risen', y > innerHeight * (innerWidth > innerHeight ? 0.4 : 0.12));
   nav.classList.toggle('solid', pastSunrise);
   nav.classList.toggle('dark', night);
   if (Math.abs(y - lastY) > 6) {
