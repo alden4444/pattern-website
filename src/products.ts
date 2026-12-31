@@ -3,8 +3,8 @@ import { clamp } from './mark';
 type Hooks = Record<string, (() => void) | undefined>;
 
 /**
- * Pulse and its five parts share one screen. On wide screens scrolling or clicking brings each part forward.
- * On phones they are tabs, so the page stays short.
+ * Pulse and its four parts share one screen: one row of tabs, with the words and the picture always in the same place.
+ * On wide screens scrolling moves through the tabs too.
  */
 export function products(host: HTMLElement, onShow: Hooks) {
   const items = [...host.querySelectorAll<HTMLElement>('.product')];
@@ -16,7 +16,11 @@ export function products(host: HTMLElement, onShow: Hooks) {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = item.querySelector('.module-name')!.textContent;
-    b.addEventListener('click', () => { show(i); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+    b.addEventListener('click', () => {
+      if (wide.matches) return go(i);
+      show(i);
+      b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
     return b;
   });
   tabs.replaceChildren(...buttons);

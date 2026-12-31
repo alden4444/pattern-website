@@ -7,19 +7,19 @@ const svg = (host: HTMLElement, label: string, body: string) => {
   return host.firstElementChild as SVGSVGElement;
 };
 
-/** Plan: the day's bags hour by hour, and the runners each hour needs. The shape is illustrative, so it carries no figures. */
+/** Plan: the day's bags, and right under them the runners those hours need. The shape is illustrative, so it carries no figures. */
 export function plan(host: HTMLElement) {
-  const bags = [22, 46, 88, 60, 36, 40, 74, 96, 62, 38, 34, 52, 92, 70, 44, 84, 40];
-  const x0 = 105, step = 37.5, base = 560;
+  const bags = [26, 74, 48, 34, 96, 52, 40, 78, 30];
+  const x0 = 208, step = 65, w = 42, base = 520;
   const bars = bags.map((b, i) => {
-    const h = b * 3.5, x = x0 + i * step, w = 27, peak = b > 80;
-    const team = Array.from({ length: Math.max(1, Math.round(b / 24)) }, (_, n) => `<circle cx="${x + w / 2}" cy="${base + 34 + n * 25}" r="8" />`).join('');
-    return `<g style="--i:${i}"><path class="bar${peak ? ' peak' : ''}" d="M${x} ${base}V${base - h}a${w} ${w} 0 0 1 ${w} ${w}V${base}z" /><g class="team">${team}</g></g>`;
+    const h = b * 4, x = x0 + i * step, c = x + w / 2;
+    const team = Array.from({ length: Math.max(1, Math.round(b / 24)) }, (_, n) => `<path d="M${c - 6} ${base + 34 + n * 38}a6 6 0 1 1 12 0a6 6 0 1 1 -12 0M${c - 12} ${base + 55 + n * 38}a12 12 0 0 1 24 0z" />`).join('');
+    return `<g class="${b > 90 ? 'peak' : ''}" style="--i:${i}"><path class="bar" d="M${x} ${base}V${base - h}a${w} ${w} 0 0 1 ${w} ${w}V${base}z" /><g class="team">${team}</g></g>`;
   }).join('');
-  const hours = ['5 AM', '9 AM', '1 PM', '5 PM', '9 PM'].map((t, i) => `<text x="${x0 + i * 4 * step + 13}" y="735" text-anchor="middle">${t}</text>`).join('');
-  svg(host, 'Bags expected through the day, with the number of runners each hour needs', `
-    <g class="key"><path class="bar peak" d="M462 98V72a26 26 0 0 1 26 26z" /><text x="498" y="97">Bags</text><circle cx="612" cy="86" r="9" /><text x="632" y="97">Runners</text></g>
-    ${bars}<path class="floor" d="M90 ${base + 5}H760" />${hours}`);
+  const hours = ['5 AM', '9 AM', '1 PM', '5 PM', '9 PM'].map((t, i) => `<text x="${x0 + i * 2 * step + w / 2}" y="752" text-anchor="middle">${t}</text>`).join('');
+  svg(host, 'Bags expected through the day, with the number of runners those hours need', `
+    <text x="48" y="${base - 14}">Bags</text><text x="48" y="${base + 52}">Runners</text>
+    ${bars}<path class="floor" d="M48 ${base + 5}H780" />${hours}`);
   host.classList.add('ready');
   return () => { host.classList.remove('ready'); void host.offsetWidth; host.classList.add('ready'); };
 }
@@ -33,13 +33,15 @@ export function dispatch(host: HTMLElement, calm: boolean) {
   const root = svg(host, 'A ramp seen from above', `
     <path class="road" d="M150 ${ROAD}H760M150 ${LOW}H760M${ROOM[0]} ${LOW}V${ROOM[1]}M215 ${ROAD}V${LOW}M695 ${ROAD}V${LOW}${GATES.map((x) => `M${x} ${GATE_Y}V${ROAD}`).join('')}" />
     <path class="room" d="M345 640H565V740H345z" /><path class="belt" d="M385 690H525" />
+    <text x="455" y="780" text-anchor="middle">Bag room</text>
+    <g class="runners key"><path d="M-19 -19H0a19 19 0 0 1 0 38H-19z" transform="translate(112 690)" /><path class="loaded" d="M-19 -19H0a19 19 0 0 1 0 38H-19z" transform="translate(620 690)" /></g><text x="144" y="699">Runner</text><text x="652" y="699">With bag</text>
     <path class="route" />
-    ${GATES.map((x, i) => `<g class="gate" role="button" tabindex="0" aria-label="Send the bag to gate ${i + 1}" transform="translate(${x} 178)"><rect x="-58" y="-90" width="116" height="180" /><path d="${plane}" transform="rotate(180)" /></g>`).join('')}
+    ${GATES.map((x, i) => `<g class="gate" role="button" tabindex="0" aria-label="Send the bag to gate ${i + 1}" transform="translate(${x} 178)"><rect x="-58" y="-90" width="116" height="180" /><path d="${plane}" transform="rotate(180)" /><text y="-94" text-anchor="middle">Gate ${i + 1}</text></g>`).join('')}
     <g class="runners">${[0, 1, 2].map(() => '<path d="M-19 -19H0a19 19 0 0 1 0 38H-19z" />').join('')}</g>`);
   root.setAttribute('role', 'group');
   const route = root.querySelector<SVGPathElement>('.route')!;
   const gates = [...root.querySelectorAll<SVGGElement>('.gate')];
-  const marks = [...root.querySelectorAll<SVGPathElement>('.runners path')];
+  const marks = [...root.querySelectorAll<SVGPathElement>('.runners:not(.key) path')];
   const at: Point[] = [[215, 470], [640, ROAD], [620, LOW]];
   const heading = [90, 180, 0];
   let who = -1, loaded = false, raf = 0, touched = false, demo = false, timer = 0;
