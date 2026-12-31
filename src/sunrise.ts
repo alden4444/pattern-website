@@ -47,7 +47,8 @@ export function sunrise(host: HTMLElement, calm: boolean) {
     return { wide, roof, ih, iw, left: clamp(w / 2 - iw * 0.57, w - iw, 0) };
   };
 
-  const skyAt = (y: number, day: number) => mix('#e9ddd3', mix('#b9d4ff', '#eaf2ff', y), day);
+  /** Sky colour at a height, 0 at the top of the screen and 1 at the roof. Daytime blue warms toward the horizon to meet the video's own sky. */
+  const skyAt = (y: number, day: number) => mix('#e9ddd3', gradientAt([[0, '#b9d4ff'], [0.5, '#e2edff'], [0.82, '#f6ebe0'], [1, '#f6ebe0']], clamp(y)), day);
 
   /** One video frame with the sky painted in behind the roof. */
   const paint = (c: CanvasRenderingContext2D, shot: Shot, s: ReturnType<typeof stage>) => {
@@ -65,8 +66,8 @@ export function sunrise(host: HTMLElement, calm: boolean) {
       c.lineTo(w, 0);
       c.clip();
       const g = c.createLinearGradient(0, 0, 0, s.roof);
-      g.addColorStop(0, '#b9d4ff');
-      g.addColorStop(1, '#eaf2ff');
+      for (const y of [0, 0.25, 0.5, 0.66]) g.addColorStop(y, skyAt(y, 1));
+      g.addColorStop(0.92, skyAt(0.92, 1) + '00');
       c.globalAlpha = day;
       c.fillStyle = g;
       c.fillRect(0, 0, w, s.roof + 40);
@@ -81,8 +82,7 @@ export function sunrise(host: HTMLElement, calm: boolean) {
     c.fillStyle = veil;
     c.fillRect(0, from, w, to - from);
     const above = c.createLinearGradient(0, 0, 0, from);
-    above.addColorStop(0, skyAt(0, day));
-    above.addColorStop(1, skyAt(from / s.roof, day));
+    for (const y of [0, 0.25, 0.5, 0.75, 1]) above.addColorStop(y, skyAt((y * from) / s.roof, day));
     c.fillStyle = above;
     c.fillRect(0, 0, w, from + 1);
   };
