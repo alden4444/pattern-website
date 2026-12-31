@@ -1,8 +1,25 @@
-/** On wide screens the three products share one screen: names on the left, and scrolling or clicking brings each one forward. */
-export function products(host: HTMLElement) {
+import { clamp } from './mark';
+
+type Hooks = Record<string, (() => void) | undefined>;
+
+/**
+ * Pulse and its five parts share one screen. On wide screens scrolling or clicking brings each part forward.
+ * On phones they are tabs, so the page stays short.
+ */
+export function products(host: HTMLElement, onShow: Hooks) {
   const items = [...host.querySelectorAll<HTMLElement>('.product')];
+  const tabs = host.querySelector<HTMLElement>('[data-tabs]')!;
   const wide = matchMedia('(min-width: 861px)');
-  let shown = -1;
+  let shown = -1, seen = false;
+
+  const buttons = items.map((item, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = item.querySelector('.module-name')!.textContent;
+    b.addEventListener('click', () => { show(i); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+    return b;
+  });
+  tabs.replaceChildren(...buttons);
 
   const range = () => host.offsetHeight - innerHeight;
   const topOf = (i: number) => host.getBoundingClientRect().top + scrollY + (range() * (i + 0.5)) / items.length;
@@ -11,33 +28,49 @@ export function products(host: HTMLElement) {
     if (i === shown) return;
     shown = i;
     items.forEach((item, n) => {
-      const on = i < 0 || n === i;
+      const on = n === i;
       item.classList.toggle('on', on);
-      item.classList.toggle('past', i >= 0 && n < i);
+      item.classList.toggle('past', n < i);
+      buttons[n].setAttribute('aria-pressed', String(on));
       item.querySelectorAll<HTMLElement>('.product-more, .panel').forEach((x) => (x.inert = !on));
-      if (!on) item.querySelector('details')!.open = false;
+      const more = item.querySelector('details');
+      if (!on && more) more.open = false;
     });
+    if (seen) onShow[items[i].id]?.();
   };
   const read = () => {
-    if (!wide.matches) return show(-1);
+    if (!wide.matches) return;
     const at = -host.getBoundingClientRect().top / Math.max(1, range());
-    show(Math.min(items.length - 1, Math.max(0, Math.floor(at * items.length))));
+    show(clamp(Math.floor(at * items.length), 0, items.length - 1));
+  };
+  const go = (i: number, behavior?: ScrollBehavior) => {
+    if (wide.matches) return scrollTo({ top: topOf(i), behavior });
+    show(i);
+    tabs.scrollIntoView({ block: 'start', behavior });
   };
 
-  // Links to a product land on its step instead of the top of the section.
+  // Links to a part land on its step instead of the top of the section.
   document.addEventListener('click', (e) => {
     const link = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
     const i = link ? items.findIndex((x) => `#${x.id}` === link.getAttribute('href')) : -1;
-    if (i < 0 || !wide.matches) return;
+    if (i < 0) return;
     e.preventDefault();
     history.replaceState(null, '', `#${items[i].id}`);
-    scrollTo({ top: topOf(i) });
+    go(i);
   });
 
   addEventListener('scroll', read, { passive: true });
   addEventListener('resize', read);
   wide.addEventListener('change', read);
+  show(0);
   read();
+  // Each part plays its short demonstration only once it can be seen.
+  new IntersectionObserver(([e], io) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    seen = true;
+    onShow[items[shown].id]?.();
+  }, { rootMargin: '-35% 0px' }).observe(tabs.parentElement!);
   const start = items.findIndex((x) => `#${x.id}` === location.hash);
-  if (start >= 0 && wide.matches) scrollTo({ top: topOf(start), behavior: 'instant' });
+  if (start >= 0) go(start, 'instant');
 }

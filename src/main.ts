@@ -1,6 +1,8 @@
 import '@fontsource/questrial/latin-400.css';
 import './style.css';
 import { products } from './products';
+import { dispatch, handoff, plan, replay } from './pulse';
+import { stories } from './stories';
 import { sunrise } from './sunrise';
 import { sunset } from './sunset';
 
@@ -12,7 +14,13 @@ const find = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 
 sunrise(find('[data-sunrise]'), calm);
 sunset(find('[data-sunset]'), calm);
-products(find('[data-products]'));
+stories(find('[data-stories]'));
+handoff(find('[data-handoff]'), calm);
+products(find('[data-products]'), {
+  plan: plan(find('[data-plan]')),
+  dispatch: dispatch(find('[data-dispatch]'), calm),
+  replay: replay(find('[data-replay]'), calm),
+});
 
 /* Navigation: clear over the sunrise, then hides on the way down and returns on the way up. */
 const nav = find('[data-nav]');
@@ -61,24 +69,6 @@ const setView = () => {
 };
 range.addEventListener('input', setView);
 setView();
-
-/* Newsletter: there is no mailing service behind this page, so it opens an email instead of pretending. */
-const form = find<HTMLFormElement>('[data-newsletter]');
-const email = form.querySelector('input')!;
-const note = find('#email-note');
-form.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const ok = email.value.trim() !== '' && email.validity.valid;
-  email.setAttribute('aria-invalid', String(!ok));
-  if (!ok) {
-    note.textContent = 'Enter an email address, like name@airline.com.';
-    email.focus();
-    return;
-  }
-  const body = `Please add ${email.value.trim()} to the Pattern newsletter.`;
-  location.href = `mailto:adventure@patternlabs.ai?subject=${encodeURIComponent('Subscribe to our newsletter')}&body=${encodeURIComponent(body)}`;
-  note.textContent = 'Your email app should open. Press send there to subscribe.';
-});
 
 /* Footer: taxiway tiles light up under the pointer and fade out behind it. */
 const lights = find('[data-lights]');
