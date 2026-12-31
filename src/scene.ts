@@ -1,0 +1,36 @@
+/** A canvas pinned for a stretch of scroll. Progress eases toward the scroll position so wheel steps feel smooth. */
+export function scene(host: HTMLElement, canvas: HTMLCanvasElement, draw: (ctx: CanvasRenderingContext2D, w: number, h: number, p: number) => void, calm: number | null) {
+  const ctx = canvas.getContext('2d')!;
+  let w = 0, h = 0, p = 0, target = 0, near = false, raf = 0, first = true;
+
+  const measure = () => {
+    const r = canvas.getBoundingClientRect();
+    if (r.width === w && r.height === h) return;
+    w = r.width; h = r.height;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  const paint = () => { if (w && h) { ctx.clearRect(0, 0, w, h); draw(ctx, w, h, p); } };
+  const read = () => {
+    if (calm !== null) return calm;
+    const r = host.getBoundingClientRect();
+    return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - window.innerHeight)));
+  };
+  const tick = () => {
+    raf = 0;
+    target = read();
+    p = first ? target : p + (target - p) * 0.16;
+    first = false;
+    if (Math.abs(target - p) < 0.0004) p = target;
+    paint();
+    if (p !== target && near) raf = requestAnimationFrame(tick);
+  };
+  const wake = () => { if (near && !raf) raf = requestAnimationFrame(tick); };
+
+  new IntersectionObserver(([e]) => { near = e.isIntersecting; if (!near) first = true; measure(); wake(); }, { rootMargin: '30% 0px' }).observe(host);
+  addEventListener('scroll', wake, { passive: true });
+  new ResizeObserver(() => { measure(); paint(); }).observe(canvas);
+  measure();
+  return { repaint: () => { measure(); paint(); } };
+}
