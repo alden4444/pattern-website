@@ -1,6 +1,5 @@
 import '@fontsource/questrial/latin-400.css';
 import './style.css';
-import { board } from './board';
 import { sunrise } from './sunrise';
 import { sunset } from './sunset';
 
@@ -12,7 +11,6 @@ const find = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 
 sunrise(find('[data-sunrise]'), calm);
 sunset(find('[data-sunset]'), calm);
-board(find('[data-board]'), calm);
 
 /* Navigation: clear over the sunrise, then hides on the way down and returns on the way up. */
 const nav = find('[data-nav]');
@@ -33,17 +31,12 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); menuButton.focus(); }
 });
 
-/* Two photographs respond to scroll: the Pathfinder window opens, the Connect tablet drifts slightly. */
-const windowed = find('[data-window]');
-const drift = find('[data-drift]');
-const middle = (r: DOMRect) => (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
-
 let lastY = scrollY;
 let queued = false;
 const onScroll = () => {
   queued = false;
   const y = scrollY;
-  const pastSunrise = calm ? y > 40 : sunriseHost.getBoundingClientRect().bottom < nav.offsetHeight + 40;
+  const pastSunrise = calm ? y > 40 : sunriseHost.getBoundingClientRect().bottom < innerHeight - 8;
   const night = sunsetHost.getBoundingClientRect().bottom < innerHeight * 0.6;
   nav.classList.toggle('solid', pastSunrise);
   nav.classList.toggle('dark', night);
@@ -51,15 +44,6 @@ const onScroll = () => {
     nav.classList.toggle('away', y > lastY && pastSunrise && !menu.classList.contains('open'));
     lastY = y;
   }
-  if (calm) return;
-  const w = windowed.getBoundingClientRect();
-  if (w.bottom > 0 && w.top < innerHeight) {
-    const open = Math.min(1, Math.max(0, w.top / (innerHeight * 0.8)));
-    windowed.style.setProperty('--open', (0.35 + 0.65 * open).toFixed(3));
-    windowed.style.setProperty('--pan', Math.min(1, Math.max(0, 0.5 - middle(w) / 2)).toFixed(3));
-  }
-  const d = drift.getBoundingClientRect();
-  if (d.bottom > 0 && d.top < innerHeight) drift.style.setProperty('--drift', (middle(d) * 60).toFixed(1));
 };
 const queue = () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } };
 addEventListener('scroll', queue, { passive: true });

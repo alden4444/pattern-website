@@ -9,8 +9,6 @@ const url = (i: number, sharp = false) => `${import.meta.env.BASE_URL}ramp/${sha
 
 export function sunrise(host: HTMLElement, calm: boolean) {
   const canvas = host.querySelector('canvas')!;
-  const hero = host.querySelector<HTMLElement>('[data-hero-copy]')!;
-  const harmony = host.querySelector<HTMLElement>('[data-harmony]')!;
   const images: (HTMLImageElement | undefined)[] = [];
   const step = matchMedia('(max-width: 860px)').matches ? 2 : 1;
 
@@ -45,7 +43,7 @@ export function sunrise(host: HTMLElement, calm: boolean) {
   };
 
   const draw = (ctx: CanvasRenderingContext2D, w: number, h: number, p: number) => {
-    const f = nearest(Math.round(clamp(p / 0.78) * (FRAMES - 1)));
+    const f = nearest(Math.round(clamp(p / 0.9) * (FRAMES - 1)));
     if (f < 0) return;
     const img = images[f]!;
     const line = ramp.skyline[f];
@@ -55,7 +53,7 @@ export function sunrise(host: HTMLElement, calm: boolean) {
     const ih = Math.max((1.16 * w * 9) / 16, 0.8 * h);
     const iw = (ih * 16) / 9;
     const left = wide ? w - iw : clamp(w / 2 - iw * 0.62, w - iw, 0);
-    const horizon = lerp(wide ? 0.645 : 0.7, wide ? 0.7 : 0.72, span(p, 0, 0.8)) * h;
+    const horizon = lerp(wide ? 0.69 : 0.76, wide ? 0.74 : 0.78, span(p, 0, 0.8)) * h;
     const top = horizon - line[Math.round(COLS * 0.767)] * ih;
 
     ctx.imageSmoothingQuality = 'high';
@@ -87,7 +85,7 @@ export function sunrise(host: HTMLElement, calm: boolean) {
     ctx.closePath();
     ctx.clip();
 
-    const day = span(p, 0.68, 0.95);
+    const day = span(p, 0.55, 0.9);
     if (day > 0) {
       const g = ctx.createLinearGradient(0, 0, 0, horizon);
       g.addColorStop(0, '#b9d4ff');
@@ -98,29 +96,19 @@ export function sunrise(host: HTMLElement, calm: boolean) {
       ctx.globalAlpha = 1;
     }
 
-    const rise = span(p, 0, 0.55);
+    const rise = span(p, 0, 0.5);
     const r0 = wide ? Math.min(0.24 * w, 0.37 * h) : Math.min(0.38 * w, 0.2 * h);
-    const r1 = wide ? Math.min(0.12 * w, (horizon - 130) / 3.15) : Math.min(0.17 * w, 0.075 * h);
+    const r1 = wide ? Math.min(0.12 * w, (horizon - 130) / 3.15) : Math.min(0.15 * w, 0.065 * h);
     const size = lerp(r0, r1, rise);
-    const x = wide ? w * lerp(0.77, 0.81, rise) : w * lerp(0.6, 0.76, rise);
+    const x = wide ? w * lerp(0.77, 0.81, rise) : w * lerp(0.6, 0.79, rise);
     const y = lerp(horizon + 2, wide ? 100 + r1 * 1.05 : horizon - r1 * 2.15, rise);
     drawMark(ctx, {
       x, y, size,
-      form: clamp((p - 0.5) / 0.34),
+      form: clamp((p - 0.42) / 0.45),
       from: gradientAt([[0, '#f47c00'], [0.3, '#ff9d00'], [0.55, '#ffb800']], p),
       to: '#3581fa',
     });
     ctx.restore();
-
-    if (calm) return;
-    const out = span(p, 0.1, 0.32);
-    hero.style.opacity = String(1 - out);
-    hero.style.translate = `0 ${-60 * out}px`;
-    hero.style.visibility = out === 1 ? 'hidden' : 'visible';
-    const into = span(p, 0.66, 0.86);
-    harmony.style.opacity = String(into);
-    harmony.style.translate = `0 ${40 * (1 - into)}px`;
-    harmony.style.visibility = into === 0 ? 'hidden' : 'visible';
   };
 
   const stage = scene(host, canvas, draw, calm ? 0 : null);

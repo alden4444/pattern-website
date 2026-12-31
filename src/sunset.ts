@@ -4,11 +4,13 @@ import { scene } from './scene';
 /** The sun goes down, the taxiway lights come on, a Pathfinder keeps working, and the logo comes up as the moon. */
 export function sunset(host: HTMLElement, calm: boolean) {
   const canvas = host.querySelector('canvas')!;
+  const words = host.querySelector('[data-harmony]')!;
 
   scene(host, canvas, (ctx, w, h, p) => {
     const q = clamp(p / 0.86);
     const sky = gradientAt([[0, '#ffcb05'], [0.3, '#ff9f2e'], [0.52, '#f77f6b'], [0.72, '#4a4f9a'], [1, '#0b1736']], q);
     const ground = gradientAt([[0, '#1c1e22'], [0.6, '#1b2138'], [1, '#142552']], q);
+    words.classList.toggle('lit', q > 0.6);
     const y = h * 0.74;
     const wide = w > h;
     ctx.fillStyle = sky;
@@ -18,10 +20,10 @@ export function sunset(host: HTMLElement, calm: boolean) {
     ctx.beginPath();
     ctx.rect(0, 0, w, y);
     ctx.clip();
-    const size = Math.min(h * 0.34, w * 0.36);
-    drawMark(ctx, { x: w * (wide ? 0.32 : 0.5), y: lerp(y - size * 0.95, y + size * 1.08, span(q, 0, 0.62)), size, form: 0, from: gradientAt([[0, '#f47c00'], [0.5, '#ff4f1f'], [1, '#ff4f1f']], q), to: '#fff' });
+    const size = Math.min(h * (wide ? 0.34 : 0.17), w * (wide ? 0.21 : 0.34));
+    drawMark(ctx, { x: w * (wide ? 0.77 : 0.6), y: lerp(y - size * 0.95, y + size * 1.08, span(q, 0, 0.62)), size, form: 0, from: gradientAt([[0, '#f47c00'], [0.5, '#ff4f1f'], [1, '#ff4f1f']], q), to: '#fff' });
     const m = Math.min(h * 0.115, w * 0.14);
-    drawMark(ctx, { x: w * (wide ? 0.76 : 0.72), y: lerp(y + m * 2, h * 0.3, span(q, 0.46, 0.95)), size: m, form: 1, from: '#fff', to: '#ffffff' });
+    drawMark(ctx, { x: w * (wide ? 0.81 : 0.76), y: lerp(y + m * 2, wide ? h * 0.32 : y - m * 2.6, span(q, 0.46, 0.95)), size: m, form: 1, from: '#fff', to: '#ffffff' });
     ctx.restore();
 
     ctx.fillStyle = ground;
