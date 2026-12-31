@@ -130,7 +130,7 @@ svg:focus-visible .cursor { visibility: visible; }
 
 /* Midday: Pulse OS */
 .pulse { background: var(--b20); padding-block: var(--gap); border-radius: 0 var(--curve) 0 0; }
-.pulse .tablet { width: min(100%, 700px); filter: drop-shadow(0 24px 32px rgb(11 23 54 / 0.22)); }
+.pulse .tablet { width: min(100%, 600px); filter: drop-shadow(0 24px 32px rgb(11 23 54 / 0.22)); }
 .views { --x: 58; position: relative; margin-block: clamp(56px, 6vw, 96px); height: min(82vh, 60vw); min-height: 420px; overflow: hidden; background: var(--ink); --r: 78vw; --edge: calc(var(--x) * 1%); }
 .views img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .views-data { position: absolute; inset: 0; clip-path: circle(var(--r) at calc(var(--edge) + var(--r)) 50%); }

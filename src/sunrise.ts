@@ -5,7 +5,7 @@ import { scene } from './scene';
 const FRAMES = ramp.skyline.length;
 const COLS = ramp.skyline[0].length;
 const SKY = '#e9ddd3';
-const url = (i: number) => `${import.meta.env.BASE_URL}ramp/${String(i).padStart(2, '0')}.webp`;
+const url = (i: number, sharp = false) => `${import.meta.env.BASE_URL}ramp/${sharp ? 'sharp/' : ''}${String(i).padStart(2, '0')}.webp`;
 
 export function sunrise(host: HTMLElement, calm: boolean) {
   const canvas = host.querySelector('canvas')!;
@@ -13,6 +13,28 @@ export function sunrise(host: HTMLElement, calm: boolean) {
   const harmony = host.querySelector<HTMLElement>('[data-harmony]')!;
   const images: (HTMLImageElement | undefined)[] = [];
   const step = matchMedia('(max-width: 860px)').matches ? 2 : 1;
+
+  // Light frames play while scrolling. When the page rests, a sharper copy of that one frame fades in.
+  const thrifty = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true;
+  let sharp: { frame: number; img: HTMLImageElement; alpha: number } | null = null;
+  let rest = 0;
+  const sharpen = (frame: number) => {
+    const img = new Image();
+    img.src = url(frame, true);
+    img.decode().then(() => {
+      if (frame !== current) return;
+      sharp = { frame, img, alpha: calm ? 1 : 0 };
+      const t0 = performance.now();
+      const fade = (now: number) => {
+        if (sharp?.img !== img) return;
+        sharp.alpha = calm ? 1 : clamp((now - t0) / 260);
+        stage.repaint();
+        if (sharp.alpha < 1) requestAnimationFrame(fade);
+      };
+      requestAnimationFrame(fade);
+    }).catch(() => {});
+  };
+  let current = -1;
 
   const nearest = (f: number) => {
     for (let d = 0; d < FRAMES; d++) {
@@ -34,11 +56,22 @@ export function sunrise(host: HTMLElement, calm: boolean) {
     const iw = (ih * 16) / 9;
     const left = wide ? w - iw : clamp(w / 2 - iw * 0.62, w - iw, 0);
     const horizon = lerp(wide ? 0.645 : 0.7, wide ? 0.7 : 0.72, span(p, 0, 0.8)) * h;
-    const top = horizon - line[92] * ih;
+    const top = horizon - line[Math.round(COLS * 0.767)] * ih;
 
+    ctx.imageSmoothingQuality = 'high';
     ctx.fillStyle = SKY;
     ctx.fillRect(0, 0, w, h);
-    ctx.drawImage(img, left, top, iw, ih);
+    if (sharp?.frame !== f) sharp = null;
+    if (sharp?.alpha !== 1) ctx.drawImage(img, left, top, iw, ih);
+    if (sharp) {
+      ctx.globalAlpha = sharp.alpha;
+      ctx.drawImage(sharp.img, left, top, iw, ih);
+      ctx.globalAlpha = 1;
+    }
+    current = f;
+    clearTimeout(rest);
+    const pixels = iw * Math.min(devicePixelRatio || 1, 2);
+    if (!sharp && !thrifty && pixels > img.naturalWidth * 1.05) rest = window.setTimeout(sharpen, 140, f);
     const fade = ctx.createLinearGradient(0, top, 0, top + ih * 0.16);
     fade.addColorStop(0, SKY);
     fade.addColorStop(1, SKY + '00');
