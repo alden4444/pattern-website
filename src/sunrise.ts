@@ -13,6 +13,7 @@ const FADE = 1; // seconds of dissolve where the video loops
 type Shot = { source: CanvasImageSource; time: number };
 
 export function sunrise(host: HTMLElement, calm: boolean) {
+  const refined = document.documentElement.classList.contains('refined');
   const canvas = host.querySelector('canvas')!;
   const ctx = canvas.getContext('2d')!;
   const layer = document.createElement('canvas');
@@ -129,7 +130,7 @@ export function sunrise(host: HTMLElement, calm: boolean) {
       y: lerp(s.roof + size * 0.1, top + full, rise),
       size,
       form,
-      from: gradientAt([[0, '#f47c00'], [0.3, '#ff9d00'], [0.6, '#ffb800'], [1, '#ffb800']], p),
+      from: refined ? '#eda94a' : gradientAt([[0, '#f47c00'], [0.3, '#ff9d00'], [0.6, '#ffb800'], [1, '#ffb800']], p),
       to: '#3581fa',
       base: '#f4f4f6',
     });

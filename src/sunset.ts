@@ -1,14 +1,16 @@
 import { clamp, drawMark, gradientAt, lerp, span } from './mark';
+import { evening, pathfinder } from './ramp-scene';
 import { scene } from './scene';
 
 /** The logo folds into a small sun for dusk and unfolds again in white for the night. Meanwhile the taxiway lights come on, and a Pathfinder keeps working. */
 export function sunset(host: HTMLElement, calm: boolean) {
+  const refined = document.documentElement.classList.contains('refined');
   const canvas = host.querySelector('canvas')!;
   const words = host.querySelector<HTMLElement>('[data-harmony]')!;
 
   scene(host, canvas, (ctx, w, h, p) => {
     const q = clamp(p / 0.86);
-    const sky = gradientAt([[0, '#ffcb05'], [0.3, '#ff9f2e'], [0.52, '#f77f6b'], [0.72, '#4a4f9a'], [1, '#0b1736']], q);
+    const sky = gradientAt(refined ? evening.sky : [[0, '#ffcb05'], [0.3, '#ff9f2e'], [0.52, '#f77f6b'], [0.72, '#4a4f9a'], [1, '#0b1736']], q);
     const ground = gradientAt([[0, '#1c1e22'], [0.6, '#1b2138'], [1, '#142552']], q);
     words.classList.toggle('lit', q > 0.6);
     const y = h * 0.74;
@@ -26,7 +28,7 @@ export function sunset(host: HTMLElement, calm: boolean) {
       y: top + u * lerp(1.5, 1, grown),
       size: u * lerp(0.62, 1, grown),
       form,
-      from: gradientAt([[0, '#f47c00'], [0.5, '#ff4f1f'], [0.8, '#ffd9a0'], [1, '#ffffff']], q),
+      from: gradientAt([[0, refined ? '#eda94a' : '#f47c00'], [0.5, refined ? '#ffe2b0' : '#ff4f1f'], [0.8, '#ffd9a0'], [1, '#ffffff']], q),
       to: night ? '#ffffff' : '#3581fa',
       base: night ? undefined : '#ffffff',
     });
@@ -42,7 +44,7 @@ export function sunset(host: HTMLElement, calm: boolean) {
       ctx.fillStyle = on > 0 ? '#5d9afb' : '#3a3f4a';
       ctx.globalAlpha = on > 0 ? lerp(0.35, 1, on) : 0.8;
       ctx.beginPath();
-      ctx.arc((i + 0.5) * gap, y, gap * 0.09, Math.PI, 0);
+      ctx.arc((i + 0.5) * gap, y, gap * (refined ? 0.045 : 0.09), Math.PI, 0);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
@@ -51,9 +53,10 @@ export function sunset(host: HTMLElement, calm: boolean) {
     const cy = y + (h - y) * 0.56;
     ctx.fillStyle = '#ffcb05';
     const dash = wide ? 76 : 44;
-    for (let x = 0; x < w; x += dash * 1.6) ctx.fillRect(x, cy, dash, 7);
+    for (let x = 0; x < w; x += dash * 1.6) ctx.fillRect(x, cy, dash, refined ? 4 : 7);
 
-    robot(ctx, lerp(-0.1 * w, 1.1 * w, p), cy, wide ? Math.min(150, h * 0.17) : 92, span(q, 0.45, 0.7));
+    if (refined) pathfinder(ctx, lerp(-0.1 * w, 1.1 * w, p), cy, wide ? Math.min(1.06, h / 850) : 0.6, span(q, 0.45, 0.7));
+    else robot(ctx, lerp(-0.1 * w, 1.1 * w, p), cy, wide ? Math.min(150, h * 0.17) : 92, span(q, 0.45, 0.7));
 
     // Ease the ground into the night section below.
     const end = span(p, 0.84, 1);

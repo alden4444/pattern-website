@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 
-// Two pages: the main demo, and the more serious option at /option-2/.
+// Three pages: option 1 (playful), option 2 (the same page, refined) and option 3 (more serious).
 export default defineConfig({
   base: '/pattern-website/',
-  build: { rollupOptions: { input: ['index.html', 'option-2/index.html'] } },
+  build: { rollupOptions: { input: ['index.html', 'option-2/index.html', 'option-3/index.html'] } },
 });

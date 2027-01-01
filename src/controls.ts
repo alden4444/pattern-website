@@ -23,3 +23,32 @@ export function slider(views: HTMLElement) {
   range.addEventListener('input', set);
   set();
 }
+
+/** Footer: taxiway tiles light up under the pointer and fade out behind it. */
+export function footerLights(lights: HTMLElement) {
+  const GLOW = ['#3581fa', '#5d9afb', '#86b3fc', '#aecdfd', '#ffcb05'];
+  const RADII = ['100% 0 0 0', '0 100% 0 0', '0 0 100% 0', '0 0 0 100%'];
+  const layLights = () => {
+    const cols = innerWidth > 860 ? 16 : 8;
+    if (lights.childElementCount === cols * 2) return;
+    lights.style.setProperty('--cols', String(cols));
+    lights.replaceChildren(...Array.from({ length: cols * 2 }, (_, i) => {
+      const tile = document.createElement('span');
+      tile.className = 'lamp';
+      tile.style.borderRadius = RADII[(i * 3 + Math.floor(i / cols)) % 4];
+      tile.style.setProperty('--glow', GLOW[(i * 7) % GLOW.length]);
+      return tile;
+    }));
+  };
+  layLights();
+  addEventListener('resize', layLights);
+  const glow = (e: PointerEvent) => {
+    const tile = document.elementFromPoint(e.clientX, e.clientY);
+    if (!(tile instanceof HTMLElement) || !tile.classList.contains('lamp') || tile.classList.contains('on')) return;
+    tile.classList.add('on');
+    tile.style.rotate = `${(parseInt(tile.style.rotate) || 0) + 90}deg`;
+    setTimeout(() => tile.classList.remove('on'), 500);
+  };
+  lights.addEventListener('pointermove', glow);
+  lights.addEventListener('pointerdown', glow);
+}
