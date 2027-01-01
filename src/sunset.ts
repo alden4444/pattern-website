@@ -4,7 +4,7 @@ import { scene } from './scene';
 /** The logo folds into a small sun for dusk and unfolds again in white for the night. Meanwhile the taxiway lights come on, and a Pathfinder keeps working. */
 export function sunset(host: HTMLElement, calm: boolean) {
   const canvas = host.querySelector('canvas')!;
-  const words = host.querySelector('[data-harmony]')!;
+  const words = host.querySelector<HTMLElement>('[data-harmony]')!;
 
   scene(host, canvas, (ctx, w, h, p) => {
     const q = clamp(p / 0.86);
@@ -18,7 +18,8 @@ export function sunset(host: HTMLElement, calm: boolean) {
 
     // The logo stays in one place: it folds into a small sun for dusk, then unfolds again in white for the night.
     const u = wide ? Math.min(h * 0.165, w * 0.112) : Math.min(h * 0.082, w * 0.18);
-    const top = y - h * (wide ? 0.08 : 0.035) - u * 3;
+    // Level with the headline on wide screens; halfway between the words and the ground on phones.
+    const top = wide ? words.offsetTop + parseFloat(getComputedStyle(words.firstElementChild!).fontSize) * 0.14 : (words.offsetTop + words.offsetHeight + y - u * 3) / 2;
     const night = q > 0.5, form = night ? clamp((q - 0.56) / 0.32) : 1 - clamp((q - 0.06) / 0.34), grown = span(form, 0, 0.9);
     drawMark(ctx, {
       x: w * (wide ? 0.79 : 0.74),
