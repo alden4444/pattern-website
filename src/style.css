@@ -221,11 +221,16 @@ html:not(.js) .panel:empty { display: none; }
 .runners .loaded { fill: var(--runway); }
 
 /* One platform, first with people, then with robots */
-.handoff { height: 215vh; background: #b9d4ff; }
+.handoff { height: 235vh; background: #b9d4ff; }
 .handoff .harmony h2 { max-width: 11em; }
 .handoff .step { max-width: 24em; text-wrap: balance; }
-.js .handoff .step:last-child { opacity: 0; translate: 0 12px; transition: opacity 0.5s, translate 0.7s var(--ease); }
-.js .handoff .step.lit { opacity: 1; translate: none; }
+.handoff .step { font-size: clamp(21px, min(1.85vw, 3.3svh), 32px); line-height: 1.36; transition: color 0.5s; }
+.handoff .step.past { color: #50545b; }
+/* The second half arrives on a runway-yellow strip, from the same side and at the same moment as the robot */
+.handoff .step:last-child { margin-left: calc(var(--pad) * -1); padding: 0.75em 2.2em 0.8em var(--pad); background: var(--runway); border-radius: 0 3.4em 3.4em 0; width: min(calc(24em + var(--pad)), 46vw); max-width: none; }
+@media (min-width: 861px) and (max-height: 760px) { .handoff .harmony { top: 84px; gap: 14px; } .handoff .step:last-child { padding-block: 0.5em 0.55em; } }
+.js .handoff .step:last-child { translate: -102% 0; visibility: hidden; transition: translate 0.5s ease-in, visibility 0s 0.5s; }
+.js .handoff .step.lit { translate: none; visibility: visible; transition: translate 0.9s var(--ease), visibility 0s; }
 .calm .handoff, html:not(.js) .handoff { height: 100svh; min-height: 560px; }
 
 .proven { position: relative; background: var(--runway); padding: clamp(84px, 9vw, 150px) var(--pad) calc(var(--curve) + 24px); border-radius: 0 var(--curve) 0 0; margin-top: calc(var(--curve) * -1); }
@@ -290,8 +295,12 @@ a.story:hover p { text-decoration: underline; text-underline-offset: 6px; }
   .dispatch text { font-size: 32px; }
   .views-label { bottom: 16px; left: 16px; }
   .views-data .views-label { right: 16px; }
-  .handoff { height: 195vh; }
-  .js:not(.calm) .handoff .step { grid-area: 3 / 1; transition: opacity 0.4s, translate 0.7s var(--ease); }
+  .handoff { height: 215vh; }
+  .handoff .step { font-size: clamp(18px, 5.2vw, 25px); }
+  .handoff .step:last-child { width: auto; padding-right: 1.6em; }
+  .js:not(.calm) .handoff .step { grid-area: 3 / 1; }
+  .js:not(.calm) .handoff .step:last-child { margin-top: -0.75em; }
+  .js:not(.calm) .handoff .step:first-of-type { transition: opacity 0.4s; }
   .js:not(.calm) .handoff .step.past { opacity: 0; }
   .calm .handoff, .calm .handoff .stage { height: max(100svh, 780px); }
   .row.robots { padding-top: 96px; padding-bottom: 72px; }

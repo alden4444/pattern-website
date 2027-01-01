@@ -133,7 +133,7 @@ export function handoff(host: HTMLElement, calm: boolean) {
     const sky = ctx.createLinearGradient(0, 0, 0, y);
     sky.addColorStop(0, '#b9d4ff'); sky.addColorStop(0.7, '#e2edff'); sky.addColorStop(1, '#f1f0f0');
     ctx.fillStyle = sky; ctx.fillRect(0, 0, w, y);
-    const dx = w * (wide ? 0.8 : 0.7), dh = wide ? Math.min(h * 0.42, w * 0.27) : Math.min(h * 0.25, (y - (calm ? 404 : 318)) / 1.24), dw = dh * 0.78, dy = wide ? h * 0.36 : y - dh * 0.74;
+    const dx = w * (wide ? 0.8 : 0.7), dh = wide ? Math.min(h * 0.42, w * 0.27) : Math.min(h * 0.25, (y - (106 + w * 0.686 + (calm ? 96 : 0))) / 1.24), dw = dh * 0.78, dy = wide ? h * 0.36 : y - dh * 0.74;
     drawMark(ctx, { x: dx, y: dy, size: dh * 0.66, form: 0, from: '#ffb800', to: '#ffb800' });
     ctx.fillStyle = '#4a4f59'; ctx.fillRect(0, y, w, h - y);
     ctx.fillStyle = '#ffffff';
@@ -141,7 +141,7 @@ export function handoff(host: HTMLElement, calm: boolean) {
     for (let x = 0; x < w; x += dash * 1.6) ctx.fillRect(x, cy, dash, 7);
 
     const px = lerp(-0.16 * w - u, w * (wide ? 0.76 : 0.79), span(p, 0.03, 0.4));
-    const rx = lerp(-0.12 * w - u, w * (wide ? 0.4 : 0.21), span(p, 0.5, 0.84));
+    const rx = lerp(-0.12 * w - u, w * (wide ? 0.4 : 0.21), span(p, 0.44, 0.84));
 
     // The job travels from the screen to whoever does it.
     const link = (x: number, on: number) => {
@@ -156,7 +156,7 @@ export function handoff(host: HTMLElement, calm: boolean) {
       ctx.globalAlpha = 1;
     };
     link(px - u * 0.1, span(p, 0.1, 0.2) * (1 - span(p, 0.36, 0.44)));
-    link(rx, span(p, 0.56, 0.66) * (1 - span(p, 0.82, 0.88)));
+    link(rx, span(p, 0.52, 0.62) * (1 - span(p, 0.82, 0.88)));
 
     screen(ctx, dx - dw / 2, dy - dh / 2, dw, dh, second, span(p, 0.36, 0.42), span(p, 0.82, 0.89));
     runner(ctx, px, cy, u);
