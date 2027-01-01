@@ -105,15 +105,15 @@ export function sunrise(host: HTMLElement, calm: boolean) {
     ctx.lineTo(w, 0);
     ctx.clip();
     const rise = span(p, 0, 0.5);
-    const r0 = s.wide ? Math.min(0.136 * w, 0.21 * h) : Math.min(0.245 * w, 0.095 * h);
-    const r1 = s.wide ? Math.min(0.103 * w, (0.57 * h - 96) / 3.1) : Math.min(0.15 * w, 0.065 * h);
-    const end = s.wide ? 112 + r1 * 1.05 : 0.76 * h - r1 * 2.15;
+    const r0 = s.wide ? Math.min(0.2 * w, 0.31 * h) : Math.min(0.36 * w, 0.14 * h);
+    const r1 = s.wide ? Math.min(0.12 * w, (0.66 * h - 112) / 3.1) : Math.min(0.15 * w, 0.065 * h);
+    const end = s.wide ? 100 + r1 * 1.05 : 0.76 * h - r1 * 2.15;
     drawMark(ctx, {
       x: w * lerp(s.wide ? 0.78 : 0.62, s.wide ? 0.81 : 0.79, rise),
       y: lerp(s.roof + 2, end, rise),
       size: lerp(r0, r1, rise),
       form: clamp((p - 0.42) / 0.45),
-      from: mix('#f2a950', '#f6bd62', p / 0.55),
+      from: gradientAt([[0, '#f47c00'], [0.3, '#ff9d00'], [0.55, '#ffb800']], p),
       to: '#3581fa',
     });
     ctx.restore();
