@@ -4,8 +4,8 @@ A demo of a new homepage for Pattern Labs, which makes software and robots for a
 
 There are two versions:
 
-- [Option 1](https://alden4444.github.io/pattern-website/option-1/), the playful one
-- [Option 2](https://alden4444.github.io/pattern-website/option-2/), the more serious one
+- [Option 1](https://alden4444.github.io/pattern/option-1/), the playful one
+- [Option 2](https://alden4444.github.io/pattern/option-2/), the more serious one
 
 ## Run it
 
