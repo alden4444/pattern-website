@@ -2,7 +2,7 @@ import '@fontsource/questrial/latin-400.css';
 import './style.css';
 import { footerLights, menuBar, slider } from './controls';
 import { products } from './products';
-import { dispatch, handoff, plan } from './pulse';
+import { connect, dispatch, handoff, plan } from './pulse';
 import { handoffRefined } from './ramp-scene';
 import { stories } from './stories';
 import { sunrise } from './sunrise';
@@ -22,6 +22,7 @@ stories(find('[data-stories]'));
 products(find('[data-products]'), {
   plan: plan(find('[data-plan]')),
   dispatch: dispatch(find('[data-dispatch]'), calm),
+  connect: connect(find('[data-connect]'), calm),
 });
 
 /* Navigation: clear over the sunrise, then hides on the way down and returns on the way up. */

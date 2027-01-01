@@ -1,11 +1,6 @@
 /* Option 2: option 1's page with quieter details. Everything here is a small adjustment on top of style.css. */
 .refined { --curve: clamp(72px, 13vw, 200px); }
 
-/* The small logo is there from the first second; the menu still waits for the first scroll */
-.js.refined:not(.moved) .nav { transform: none; }
-.refined .menu, .refined .menu-button { transition: opacity 0.5s, translate 0.4s var(--ease), visibility 0.5s; }
-.js.refined:not(.moved) .nav:not(:focus-within) :is(.menu, .menu-button) { opacity: 0; pointer-events: none; }
-
 /* Fine rules and slightly smaller figures */
 .refined .numbers div { background: none; border-top: 2px solid var(--ink); padding-block: 14px 20px; }
 .refined .numbers dd { font-size: clamp(88px, min(11.5vw, 18svh), 206px); letter-spacing: -0.05em; }

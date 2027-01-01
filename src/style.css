@@ -62,8 +62,10 @@ h2 { font-size: clamp(38px, 5vw, 84px); }
 .nav.solid.dark { background: var(--night); color: var(--white); }
 .nav.away { transform: translateY(-100%); }
 html:not(.js) .nav { position: absolute; }
-.js:not(.moved) .nav { transform: translateY(-100%); }
-.nav:focus-within, .js:not(.moved) .nav:focus-within { transform: none; }
+.nav:focus-within { transform: none; }
+/* The small logo is there from the first second; the menu waits for the first scroll */
+.menu, .menu-button { transition: opacity 0.5s, translate 0.4s var(--ease), visibility 0.5s; }
+.js:not(.moved) .nav:not(:focus-within) :is(.menu, .menu-button) { opacity: 0; pointer-events: none; }
 .logo { display: flex; align-items: center; gap: 14px; text-decoration: none; color: #434343; }
 .dark .logo { color: var(--white); }
 .logo-mark { height: 38px; width: 25px; fill: var(--b100); }
@@ -170,7 +172,6 @@ details .list { margin-top: 14px; gap: 8px; font-size: clamp(17px, 1.2vw, 20px);
 .panel.tablet { background: var(--b60); border-radius: var(--curve) 0 0 var(--curve); }
 /* Cropped to the map and directions, the part that explains the product */
 .panel.tablet img { position: absolute; bottom: 0; left: 50%; translate: -50%; width: min(82%, 88svh); height: auto; aspect-ratio: 1100 / 1055; object-fit: cover; object-position: 50% 0; }
-.tractor img { object-position: 25% 100%; }
 .panel.crew { display: grid; place-items: center; border-radius: 0 0 0 var(--curve); background: var(--deep); }
 .crew svg { height: 74%; }
 /* Keeps the whole Pathfinder in view at every screen shape */
@@ -195,7 +196,13 @@ details .list { margin-top: 14px; gap: 8px; font-size: clamp(17px, 1.2vw, 20px);
 html:not(.js) .panel:empty { display: none; }
 .plan { background: var(--b20); }
 .dispatch { background: var(--deep); }
-.plan svg, .dispatch svg { width: 100%; height: 100%; }
+.connect { background: var(--b40); }
+.connect svg { overflow: visible; cursor: pointer; outline: none; }
+.connect:has(svg:focus-visible) { outline: 3px solid var(--deep); outline-offset: -6px; }
+.connect text { font-size: 29px; fill: var(--white); }
+.connect .frame path { fill: none; stroke: var(--runway); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+.connect .frame .beam { stroke-width: 5; }
+.plan svg, .dispatch svg, .connect svg { width: 100%; height: 100%; }
 .plan text { font-size: 21px; fill: var(--ink); }
 .plan .team path { fill: var(--ink); }
 .plan .peak .team path { fill: var(--deep); }
@@ -312,6 +319,7 @@ a.story:hover p { text-decoration: underline; text-underline-offset: 6px; }
   .tabs { margin-top: 32px; padding-inline: var(--pad); overflow-x: auto; scrollbar-width: none; scroll-margin-top: 88px; }
   .plan text { font-size: 33px; }
   .dispatch text { font-size: 32px; }
+  .connect text { font-size: 34px; }
   .views-label { bottom: 16px; left: 16px; }
   .views-data .views-label { right: 16px; }
   .handoff { height: 215vh; }

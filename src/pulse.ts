@@ -121,6 +121,78 @@ export function dispatch(host: HTMLElement, calm: boolean) {
   };
 }
 
+/** Connect: bags pass behind a handset, and the screen reads each tag and shows where the bag goes. Tap for the next bag. */
+export function connect(host: HTMLElement, calm: boolean) {
+  const GAP = 330, GATES = [2, 4, 1];
+  const SHAPES = [
+    { w: 176, h: 206, fill: '#1b62de', rib: '#3581fa' },
+    { w: 204, h: 158, fill: '#86b3fc', rib: '#5d9afb' },
+    { w: 164, h: 190, fill: '#0b1736', rib: '#33466e' },
+  ];
+  // Bag n sits n places behind the one on screen, so the row can slide three places and start again unseen.
+  const row = (seen: boolean) => Array.from({ length: 10 }, (_, i) => {
+    const n = i - 3, b = SHAPES[((n % 3) + 3) % 3], x = 417 - n * GAP, l = x - b.w / 2, t = 470 - b.h;
+    const shape = `<path d="M${x - 30} ${t}v-20h60v20" fill="none" stroke="${seen ? '#0b1736' : '#86b3fc'}" stroke-width="9" stroke-linejoin="round" /><path d="M${l} 470V${t}H${l + b.w - 64}a64 64 0 0 1 64 64V470z" fill="${seen ? b.fill : '#86b3fc'}" />`;
+    const bars = [[-21, 4], [-14, 2], [-9, 6], [0, 3], [6, 2], [11, 5], [19, 3]].map(([a, c]) => `M${x + a} 356h${c}v60h-${c}z`).join('');
+    return shape + (seen ? `<path d="M${l + 18} ${t + 30}V448M${l + b.w - 18} ${t + 72}V448" stroke="${b.rib}" stroke-width="7" stroke-linecap="round" /><path d="M${x - 31} 342h62v88h-62z" fill="#fff" /><path d="${bars}" fill="#0b1736" />` : '');
+  }).join('');
+  const root = svg(host, 'Scan the next bag', `
+    <defs><clipPath id="connect-screen"><rect x="281" y="106" width="272" height="592" rx="38" /></clipPath></defs>
+    <g class="bags">${row(false)}</g><path d="M-900 470H1735V504H-900z" fill="#5d9afb" />
+    <rect x="267" y="92" width="300" height="620" rx="52" fill="#0b1736" />
+    <g clip-path="url(#connect-screen)">
+      <path d="M281 106H553V698H281z" fill="#eef4ff" /><g class="bags">${row(true)}</g>
+      <path d="M281 470H553V504H281z" fill="#aecdfd" /><path d="M281 532H553V698H281z" fill="#1b62de" />
+      <g class="result"><path d="M0 -74C7 -74 10 -62 10 -48V-22L58 10V22L10 8V36L26 50V58L0 52L-26 58V50L-10 36V8L-58 22V10L-10 -22V-48C-10 -62 -7 -74 0 -74Z" transform="translate(330 615) scale(.42)" fill="#fff" /><text x="366" y="625">Gate 2</text></g>
+      <g class="tick"><circle r="23" fill="#ffcb05" /><path d="M-10 1l7 8 14 -17" fill="none" stroke="#0b1736" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+    </g>
+    <g class="frame"><path d="M365 354V324H395M439 324H469V354M469 418V448H439M395 448H365V418" /><path class="beam" d="M373 386H461" /></g>
+    <rect x="377" y="132" width="80" height="16" rx="8" fill="#0b1736" />`);
+  root.setAttribute('role', 'button');
+  root.setAttribute('tabindex', '0');
+  const part = (s: string) => root.querySelector<SVGElement>(s)!;
+  const bags = root.querySelectorAll('.bags'), result = part('.result'), label = part('.result text'), tick = part('.tick'), frame = part('.frame'), beam = part('.beam');
+  let at = 0, raf = 0, left = 0, played = false;
+
+  /** k runs from 0 to 1 for one bag: it slides in, the beam reads the tag, then the answer appears. */
+  const draw = (k: number) => {
+    const slide = span(k, 0, 0.42), read = span(k, 0.44, 0.74), x = (at + slide) * GAP;
+    bags.forEach((g) => g.setAttribute('transform', `translate(${x} 0)`));
+    label.textContent = `Gate ${GATES[(at + (k > 0.6 ? 1 : 0)) % 3]}`;
+    result.style.opacity = String(k > 0.6 ? span(k, 0.74, 0.84) : 1 - span(k, 0, 0.12));
+    const pop = k > 0.6 ? span(k, 0.8, 0.94) : 1 - span(k, 0, 0.12);
+    tick.setAttribute('transform', `translate(506 615) scale(${pop})`);
+    const grip = 1 + 0.14 * (span(k, 0, 0.2) - span(k, 0.36, 0.48));
+    frame.setAttribute('transform', `translate(417 386) scale(${grip}) translate(-417 -386)`);
+    beam.setAttribute('transform', `translate(0 ${Math.sin(read * Math.PI * 2) * 48})`);
+    beam.style.opacity = String(read > 0 && read < 1 ? 1 : 0);
+  };
+  const next = () => {
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const k = calm ? 1 : clamp((now - t0) / 2100);
+      draw(k);
+      if (k < 1) { raf = requestAnimationFrame(step); return; }
+      at = (at + 1) % 3;
+      draw(0);
+      raf = 0;
+      if (--left > 0) next();
+    };
+    raf = requestAnimationFrame(step);
+  };
+  const tap = () => { if (raf) left = Math.min(left + 1, 2); else { left = 1; next(); } };
+  root.addEventListener('click', tap);
+  root.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } });
+  draw(0);
+  // Two bags when the panel first opens. After that it waits for the visitor.
+  return () => {
+    if (played || calm) return;
+    played = true;
+    // Let the panel finish opening first.
+    raf = window.setTimeout(() => { left = Math.max(left, 2); next(); }, 600);
+  };
+}
+
 /** The same screen sends one job to a person and the next to a Pathfinder. */
 export function handoff(host: HTMLElement, calm: boolean) {
   const steps = host.querySelectorAll('.step');
