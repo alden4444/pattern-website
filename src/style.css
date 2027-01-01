@@ -86,7 +86,7 @@ html:not(.js) .nav { position: absolute; }
 .calm .zoom canvas, html:not(.js) .zoom canvas { display: none; }
 .stage { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.stage-still { position: absolute; inset: auto 0 0 auto; width: 104.5%; max-width: none; height: 78%; object-fit: cover; object-position: 70% 0; -webkit-mask: linear-gradient(transparent, #000 25%); mask: linear-gradient(transparent, #000 25%); }
+.stage-still { position: absolute; inset: auto 0 0; width: 100%; height: 78%; object-fit: cover; object-position: 70% 0; -webkit-mask: linear-gradient(transparent, #000 25%); mask: linear-gradient(transparent, #000 25%); }
 .drawn .stage-still { visibility: hidden; }
 .stage video { position: absolute; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
 .hero-copy, .harmony { position: absolute; left: var(--pad); top: clamp(100px, 14svh, 168px); display: grid; gap: clamp(18px, 2.8svh, 30px); justify-items: start; }

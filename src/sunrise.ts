@@ -8,9 +8,8 @@ import { clamp, drawMark, follow, gradientAt, lerp, mix, span } from './mark';
 const { fps, lines, horizon: HORIZON } = skyline;
 const COLS = lines[0].length;
 const UNIT = 2160; // skyline values are stored as rows of a 2160-row frame
-// Share of the frame, from the left, taken up by the nearest plane's tail as the camera moves. It is taller than the sky
-// above the roof, so it would be sliced off. The picture starts just past it instead.
-const tailAt = (t: number) => Math.min(0.113, 0.041 + 0.0088 * t);
+// Share of the frame, from the left, taken up by the nearest plane's tail as the camera moves.
+const tailAt = (t: number) => Math.min(0.113, 0.037 + 0.0088 * t);
 const FADE = 1; // seconds of dissolve where the video loops
 
 type Shot = { source: CanvasImageSource; time: number };
@@ -59,9 +58,9 @@ export function sunrise(host: HTMLElement, calm: boolean) {
     const wide = w > h;
     // The roofline sits just under the words and stays there, so nothing shifts with the scroll.
     const roof = clamp(words.bottom + 28, h * (wide ? 0.56 : 0.54), h * (wide ? 0.7 : 0.78));
-    const ih = Math.max((w * 9) / 16 / (1 - tailAt(Infinity)), (h - roof) / 0.64);
+    const ih = Math.max((w * 9) / 16, (h - roof) / 0.64);
     const iw = (ih * 16) / 9;
-    return { wide, roof, ih, iw, left: (t: number) => Math.max(w - iw, -iw * tailAt(t) - 0.6 * (iw * (1 - tailAt(Infinity)) - w)) };
+    return { wide, roof, ih, iw, left: clamp(w / 2 - iw * 0.57, w - iw, 0) };
   };
 
   /** Sky colour at a height, 0 at the top of the screen and 1 at the roof. Daytime blue warms toward the horizon to meet the video's own sky. */
@@ -69,7 +68,7 @@ export function sunrise(host: HTMLElement, calm: boolean) {
 
   /** One video frame with the sky painted in behind the roof. */
   const paint = (c: CanvasRenderingContext2D, shot: Shot, s: ReturnType<typeof stage>) => {
-    const left = s.left(shot.time), ref = horizonAt(shot.time), top = s.roof - ref * s.ih, line = lines[frameAt(shot.time)];
+    const left = s.left, ref = horizonAt(shot.time), top = s.roof - ref * s.ih, line = lines[frameAt(shot.time)];
     const day = span(p, 0.45, 0.85);
     c.globalAlpha = 1;
     c.fillStyle = skyAt(0, day);
@@ -89,6 +88,25 @@ export function sunrise(host: HTMLElement, calm: boolean) {
       c.fillStyle = g;
       c.fillRect(0, 0, w, s.roof + 40);
       c.restore();
+    }
+    // The nearest tail is taller than the sky under the headline, so it melts into the haze on its way up.
+    const edge = left + tailAt(shot.time) * s.iw;
+    if (edge > 0) {
+      const room = lerp(s.roof - words.top - words.headline, 0.125 * s.ih, span(p, 0.1, 0.3));
+      const gone = Math.min(room, (ref - 0.004) * s.ih), solid = Math.min(gone - 0.05 * s.ih, Math.max(0.01, 0.15 - 0.074 * shot.time) * s.ih);
+      const x1 = edge + 0.03 * s.iw, steps = 24;
+      for (let i = 0; i < steps; i++) {
+        // Thin columns at the edge, so the haze has no side.
+        const from = i ? edge + ((i - 1) / (steps - 1)) * (x1 - edge) : 0, to = i ? edge + (i / (steps - 1)) * (x1 - edge) : edge;
+        const haze = c.createLinearGradient(0, s.roof - gone, 0, s.roof - solid), side = 1 - span(i / steps, 0, 1);
+        for (let j = 0; j <= 8; j++) {
+          const alpha = Math.round(255 * side * (1 - span(j / 8, 0, 1)));
+          haze.addColorStop(j / 8, skyAt(1 - lerp(gone, solid, j / 8) / s.roof, day) + alpha.toString(16).padStart(2, '0'));
+        }
+        c.fillStyle = haze;
+        const x = Math.round(from * dpr) / dpr;
+        c.fillRect(x, 0, Math.round(to * dpr) / dpr - x, s.roof - solid);
+      }
     }
     // Clear sky behind the words, which always begins below the top edge of the video.
     const high = Math.min(0.215, ref - 0.004), low = Math.min(0.15, high - 0.055);
@@ -124,7 +142,7 @@ export function sunrise(host: HTMLElement, calm: boolean) {
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    for (let i = 0; i < COLS; i++) ctx.lineTo(lerp(s.left(a.time), s.left(b ? b.time : a.time), b ? k : 0) + (i / (COLS - 1)) * s.iw, s.roof + lerp(la[i] / UNIT - ra, lb[i] / UNIT - rb, b ? k : 0) * s.ih);
+    for (let i = 0; i < COLS; i++) ctx.lineTo(s.left + (i / (COLS - 1)) * s.iw, s.roof + lerp(la[i] / UNIT - ra, lb[i] / UNIT - rb, b ? k : 0) * s.ih);
     ctx.lineTo(w, 0);
     ctx.clip();
     drawMark(ctx, {
