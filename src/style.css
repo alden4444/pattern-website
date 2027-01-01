@@ -165,7 +165,8 @@ details .list { margin-top: 14px; gap: 8px; font-size: clamp(17px, 1.2vw, 20px);
 .row.robots .name { font-size: clamp(56px, 5.6vw, 108px); }
 #pathfinder .panel { border-radius: 0 0 0 var(--curve); }
 #pathfinder .panel img { object-position: 51% 50%; }
-.panel.handset { background: var(--b60); border-radius: var(--curve) 0 0 var(--curve); }
+/* Same outline as the other Pulse pictures, so the one underneath never shows while they change */
+.panel.handset { background: var(--b60); }
 .panel.handset img { position: absolute; top: 8%; left: 50%; translate: -50%; width: min(52%, 50svh); height: auto; }
 .panel.tablet { background: var(--b60); border-radius: var(--curve) 0 0 var(--curve); }
 /* Cropped to the map and directions, the part that explains the product */
