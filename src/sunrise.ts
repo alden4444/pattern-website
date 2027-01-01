@@ -8,6 +8,9 @@ import { clamp, drawMark, follow, gradientAt, lerp, mix, span } from './mark';
 const { fps, lines, horizon: HORIZON } = skyline;
 const COLS = lines[0].length;
 const UNIT = 2160; // skyline values are stored as rows of a 2160-row frame
+// Share of the frame, from the left, taken up by the nearest plane's tail as the camera moves. It is taller than the sky
+// above the roof, so it would be sliced off. The picture starts just past it instead.
+const tailAt = (t: number) => Math.min(0.113, 0.041 + 0.0088 * t);
 const FADE = 1; // seconds of dissolve where the video loops
 
 type Shot = { source: CanvasImageSource; time: number };
@@ -57,9 +60,9 @@ export function sunrise(host: HTMLElement, calm: boolean) {
     const wide = w > h;
     // The roofline sits just under the words and stays there, so nothing shifts with the scroll.
     const roof = clamp(words.bottom + 28, h * (wide ? 0.56 : 0.54), h * (wide ? 0.7 : 0.78));
-    const ih = Math.max((w * 9) / 16, (h - roof) / 0.64);
+    const ih = Math.max((w * 9) / 16 / (1 - tailAt(Infinity)), (h - roof) / 0.64);
     const iw = (ih * 16) / 9;
-    return { wide, roof, ih, iw, left: clamp(w / 2 - iw * 0.57, w - iw, 0) };
+    return { wide, roof, ih, iw, left: (t: number) => Math.max(w - iw, -iw * tailAt(t) - 0.6 * (iw * (1 - tailAt(Infinity)) - w)) };
   };
 
   /** Sky colour at a height, 0 at the top of the screen and 1 at the roof. Daytime blue warms toward the horizon to meet the video's own sky. */
@@ -67,17 +70,17 @@ export function sunrise(host: HTMLElement, calm: boolean) {
 
   /** One video frame with the sky painted in behind the roof. */
   const paint = (c: CanvasRenderingContext2D, shot: Shot, s: ReturnType<typeof stage>) => {
-    const ref = horizonAt(shot.time), top = s.roof - ref * s.ih, line = lines[frameAt(shot.time)];
+    const left = s.left(shot.time), ref = horizonAt(shot.time), top = s.roof - ref * s.ih, line = lines[frameAt(shot.time)];
     const day = span(p, 0.45, 0.85);
     c.globalAlpha = 1;
     c.fillStyle = skyAt(0, day);
     c.fillRect(0, 0, w, h);
-    c.drawImage(shot.source, s.left, top, s.iw, s.ih);
+    c.drawImage(shot.source, left, top, s.iw, s.ih);
     if (day > 0) {
       c.save();
       c.beginPath();
       c.moveTo(0, 0);
-      for (let i = 0; i < COLS; i++) c.lineTo(s.left + (i / (COLS - 1)) * s.iw, s.roof + (line[i] / UNIT - ref) * s.ih);
+      for (let i = 0; i < COLS; i++) c.lineTo(left + (i / (COLS - 1)) * s.iw, s.roof + (line[i] / UNIT - ref) * s.ih);
       c.lineTo(w, 0);
       c.clip();
       const g = c.createLinearGradient(0, 0, 0, s.roof);
@@ -88,9 +91,9 @@ export function sunrise(host: HTMLElement, calm: boolean) {
       c.fillRect(0, 0, w, s.roof + 40);
       c.restore();
     }
-    // Clear sky behind the words. It closes down once the big flight tag starts to drop through it.
-    const closed = span(shot.time, 1.6, 2.6);
-    const from = s.roof - s.ih * lerp(0.2, 0.115, closed), to = s.roof - s.ih * lerp(0.13, 0.03, closed);
+    // Clear sky behind the words, which always begins below the top edge of the video.
+    const high = Math.min(0.215, ref - 0.004), low = Math.min(0.15, high - 0.055);
+    const from = s.roof - s.ih * high, to = s.roof - s.ih * low;
     const veil = c.createLinearGradient(0, from, 0, to);
     veil.addColorStop(0, skyAt(from / s.roof, day));
     veil.addColorStop(1, skyAt(to / s.roof, day) + '00');
@@ -122,7 +125,7 @@ export function sunrise(host: HTMLElement, calm: boolean) {
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    for (let i = 0; i < COLS; i++) ctx.lineTo(s.left + (i / (COLS - 1)) * s.iw, s.roof + lerp(la[i] / UNIT - ra, lb[i] / UNIT - rb, b ? k : 0) * s.ih);
+    for (let i = 0; i < COLS; i++) ctx.lineTo(lerp(s.left(a.time), s.left(b ? b.time : a.time), b ? k : 0) + (i / (COLS - 1)) * s.iw, s.roof + lerp(la[i] / UNIT - ra, lb[i] / UNIT - rb, b ? k : 0) * s.ih);
     ctx.lineTo(w, 0);
     ctx.clip();
     drawMark(ctx, {
