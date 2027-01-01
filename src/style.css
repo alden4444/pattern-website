@@ -212,7 +212,7 @@ html:not(.js) .panel:empty { display: none; }
 .dispatch .room { fill: var(--white); }
 .dispatch .belt { fill: none; stroke: var(--b40); stroke-width: 34; stroke-dasharray: 10 8; }
 .dispatch .route { fill: none; stroke: var(--runway); stroke-width: 7; stroke-linecap: round; }
-.gate { cursor: pointer; }
+.gate { cursor: pointer; outline: none; }
 .gate rect { fill: transparent; }
 .gate path { fill: var(--b40); transition: fill 0.3s; }
 .gate:hover path { fill: var(--white); }
