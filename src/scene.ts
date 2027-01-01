@@ -1,7 +1,10 @@
 import { follow } from './mark';
 
-/** A canvas pinned for a stretch of scroll. Progress eases toward the scroll position so wheel steps feel smooth. */
-export function scene(host: HTMLElement, canvas: HTMLCanvasElement, draw: (ctx: CanvasRenderingContext2D, w: number, h: number, p: number) => void, calm: number | null) {
+/**
+ * A canvas pinned for a stretch of scroll. Progress eases toward the scroll position so wheel steps feel smooth.
+ * lead: how much of a screen before it pins the progress starts. glide: how softly it follows, in ms.
+ */
+export function scene(host: HTMLElement, canvas: HTMLCanvasElement, draw: (ctx: CanvasRenderingContext2D, w: number, h: number, p: number) => void, calm: number | null, { lead = 0, glide = 95 } = {}) {
   const ctx = canvas.getContext('2d')!;
   let w = 0, h = 0, p = 0, target = 0, near = false, raf = 0, last = 0, first = true;
 
@@ -17,12 +20,12 @@ export function scene(host: HTMLElement, canvas: HTMLCanvasElement, draw: (ctx: 
   const read = () => {
     if (calm !== null) return calm;
     const r = host.getBoundingClientRect();
-    return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - h)));
+    return Math.min(1, Math.max(0, (lead * h - r.top) / Math.max(1, r.height - h + lead * h)));
   };
   const tick = (now: number) => {
     raf = 0;
     target = read();
-    p = first ? target : follow(p, target, last ? now - last : 16);
+    p = first ? target : follow(p, target, last ? now - last : 16, glide);
     first = false;
     paint();
     last = p !== target && near ? now : 0;

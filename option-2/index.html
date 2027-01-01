@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" class="refined">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Option 2: Pattern | Your runway to autonomous ramp operations</title>
     <meta name="description" content="Pattern enables airline operations to run faster, safer, cleaner and more efficiently by deploying process automation &amp; robotics." />
-    <meta name="theme-color" content="#E9DDD3" />
+    <meta name="theme-color" content="#FFFFFF" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Pattern" />
     <meta property="og:title" content="Option 2: Your runway to autonomous ramp operations" />
@@ -18,7 +18,7 @@
     <meta name="robots" content="noindex" />
     <link rel="icon" type="image/png" href="/media/icon.png" />
     <link rel="preload" as="image" href="/media/ramp-poster.webp" />
-    <script>document.documentElement.classList.add('js')</script>
+    <script>document.documentElement.classList.add('js', 'moved', 'risen')</script>
     <script type="module" src="/src/option2.ts"></script>
   </head>
   <body>
@@ -32,6 +32,7 @@
         <path d="M0 2A1 1 0 0 1 1 1V2z" opacity=".4" />
         <path d="M1 2A1 1 0 0 1 0 3V2z" opacity=".2" />
       </symbol>
+      <clipPath id="logo-window" clipPathUnits="objectBoundingBox"><path transform="scale(.5 .33333)" d="M0 0H1V1A1 1 0 0 1 0 0zM1 0A1 1 0 0 1 2 1H1zM2 1A1 1 0 0 1 1 2V1zM0 2A1 1 0 0 1 1 1V2zM1 2A1 1 0 0 1 0 3V2z" /></clipPath>
     </svg>
 
     <header class="nav" data-nav>
@@ -42,6 +43,7 @@
       <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
       <nav id="menu" class="menu" aria-label="Main">
         <a href="#pulse">Pulse OS</a>
+        <a href="#connect">Connect</a>
         <a href="#pathfinder">Pathfinder</a>
         <a href="#about">About</a>
         <a class="button small" href="mailto:adventure@patternlabs.ai">Contact</a>
@@ -49,93 +51,61 @@
     </header>
 
     <main id="top">
-      <section class="sunrise" data-sunrise>
+      <section class="opening" data-opening>
         <div class="stage">
-          <img class="stage-still" src="/media/ramp-poster.webp" alt="" width="2880" height="1620" />
-          <video muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-          <video muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-          <canvas aria-hidden="true"></canvas>
-          <button class="pause" type="button" data-pause aria-label="Pause video"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="bars" d="M5 3h3.5v14H5zM11.500 3H15v14h-3.500z" /><path class="go" d="M5 3l12 7-12 7z" /></svg></button>
-          <div class="hero-copy">
+          <div class="opening-words" data-words>
             <h1>A great day of ops, <span>every day.</span></h1>
-            <p>Pattern enables airline operations to run faster, safer and cleaner by deploying process automation &amp; robotics.</p>
+            <p class="lead">Pattern enables airline operations to run faster, safer and cleaner by deploying process automation &amp; robotics.</p>
             <a class="button" href="mailto:adventure@patternlabs.ai?subject=Upgrade%20Your%20Ops">Upgrade Your Ops</a>
           </div>
+          <img class="opening-still" src="/media/ramp-poster.webp" alt="" width="2880" height="1620" />
+          <video muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+          <video muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+          <canvas role="img" aria-label="The Pattern logo, with an airport ramp at work inside it"></canvas>
+          <button class="pause" type="button" data-pause aria-label="Pause video"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="bars" d="M5 3h3.5v14H5zM11.500 3H15v14h-3.500z" /><path class="go" d="M5 3l12 7-12 7z" /></svg></button>
         </div>
       </section>
 
-      <section class="proven" id="proven">
+      <section class="facts" id="proven">
         <h2>Field Proven Ground Support Products</h2>
         <dl class="numbers">
           <div class="one"><dt>Bags Moved</dt><dd>10M+</dd></div>
           <div><dt>Bags a Day</dt><dd>80k+</dd></div>
           <div class="one"><dt>Flights Processed</dt><dd>145k</dd></div>
         </dl>
-        <div class="stories" data-stories hidden></div>
         <div class="field">
           <div><img src="/media/pathfinder_ramp.webp" alt="A Pathfinder loaded with suitcases on the ramp, with a plane parked in the distance" loading="lazy" decoding="async" width="1138" height="975" /></div>
           <div><img src="/media/on_the_ramp.webp" srcset="/media/on_the_ramp-small.webp 900w, /media/on_the_ramp.webp 1721w" sizes="(max-width: 860px) 100vw, max(46vw, 74vh)" alt="Two Pathfinders on the ramp, full of bags, as a teammate unloads one of them" loading="lazy" decoding="async" width="1721" height="1753" /></div>
         </div>
       </section>
 
-      <section class="ecosystem" id="ecosystem">
-        <div class="ecosystem-head">
-          <h2>An Ecosystem of Airport Ground Ops Tools</h2>
-          <p class="lead">More data, fewer missed bags, and none of the flight change drama.</p>
-        </div>
+      <section class="intro" id="ecosystem">
+        <h2>An Ecosystem of Airport Ground Ops Tools</h2>
+        <p class="lead">More data, fewer missed bags, and none of the flight change drama.</p>
       </section>
 
-      <section class="products pulse" id="pulse" data-products>
-        <div class="products-stage">
-          <header class="pulse-head">
-            <h3 class="name">Pulse OS</h3>
-            <p class="body">Pulse is a fleet manager for everything that moves on the tarmac.</p>
-          </header>
-          <div class="tabs" data-tabs></div>
-
-          <article class="product module" id="plan">
-            <h4 class="module-name"><a href="#plan">Plan</a></h4>
-            <div class="product-more"><div>
-              <p class="body">Uses advanced simulation &amp; ML to optimize your processes.</p>
-            </div></div>
-            <div class="panel plan" data-plan></div>
-          </article>
-
-          <article class="product module" id="view">
-            <h4 class="module-name"><a href="#view">View</a></h4>
-            <div class="product-more"><div>
-              <p class="body">Managers see every bag, runner and vehicle live.</p>
-            </div></div>
-            <div class="panel views" data-views>
-              <img src="/media/aerial_day.webp" srcset="/media/aerial_day-small.webp 1200w, /media/aerial_day.webp 2880w" sizes="(max-width: 860px) 160vw, max(58vw, 150vh)" alt="An airport terminal and its parked aircraft seen from above" loading="lazy" decoding="async" width="2880" height="1586" />
+      <section class="system" id="pulse">
+        <div class="system-words">
+          <h3 class="name">Pulse OS</h3>
+          <p class="body">Pulse is a fleet manager for everything that moves on the tarmac.</p>
+        </div>
+        <div class="panel plan" data-plan></div>
+        <dl class="parts">
+          <div><dt>Plan</dt><dd>Reduce turn time</dd></div>
+          <div><dt>View</dt><dd>Search your tarmac</dd></div>
+          <div><dt>Dispatch</dt><dd>Manage gate change on-the-fly</dd></div>
+          <div id="connect"><dt>Connect</dt><dd>Eliminate missed bags</dd></div>
+        </dl>
+      </section>
+      <div class="views wide" data-views>
+              <img src="/media/aerial_day.webp" srcset="/media/aerial_day-small.webp 1200w, /media/aerial_day.webp 2880w" sizes="(max-width: 860px) 200vw, 100vw" alt="An airport terminal and its parked aircraft seen from above" loading="lazy" decoding="async" width="2880" height="1586" />
               <span class="views-label">Airport Information</span>
-              <div class="views-data"><img src="/media/aerial_data.webp" srcset="/media/aerial_data-small.webp 1200w, /media/aerial_data.webp 2880w" sizes="(max-width: 860px) 160vw, max(58vw, 150vh)" alt="The same terminal as live data, with gates, flights and vehicles labeled" loading="lazy" decoding="async" width="2880" height="1586" /><span class="views-label">Action</span></div>
+              <div class="views-data"><img src="/media/aerial_data.webp" srcset="/media/aerial_data-small.webp 1200w, /media/aerial_data.webp 2880w" sizes="(max-width: 860px) 200vw, 100vw" alt="The same terminal as live data, with gates, flights and vehicles labeled" loading="lazy" decoding="async" width="2880" height="1586" /><span class="views-label">Action</span></div>
               <span class="views-line" aria-hidden="true"></span>
               <input type="range" min="0" max="100" value="50" step="1" aria-label="Drag to turn airport information into action" />
               <span class="views-handle" aria-hidden="true"><svg viewBox="0 0 46 30"><path d="M14 3 3 15l11 12M32 3l11 12-11 12" /></svg></span>
             </div>
-          </article>
 
-          <article class="product module" id="dispatch">
-            <h4 class="module-name"><a href="#dispatch">Dispatch</a></h4>
-            <div class="product-more"><div>
-              <p class="body">Pulse gives each bag to the best available runner.</p>
-            </div></div>
-            <div class="panel dispatch" data-dispatch></div>
-          </article>
-
-          <article class="product module" id="connect">
-            <h4 class="module-name"><a href="#connect">Connect</a></h4>
-            <div class="product-more"><div>
-              <p class="body">Clear mission directions. Eliminate missed bags.</p>
-            </div></div>
-            <div class="panel connect" data-connect></div>
-          </article>
-
-        </div>
-      </section>
-
-      <div class="cap" style="--cap: #b9d4ff" aria-hidden="true"></div>
       <section class="handoff" data-handoff>
         <div class="stage">
           <canvas aria-hidden="true"></canvas>
@@ -147,16 +117,16 @@
         </div>
       </section>
 
-      <section class="row robots" id="pathfinder">
+      <section class="machine" id="pathfinder">
+        <div class="machine-photo"><img src="/media/robot_loaded.webp" alt="Three Pathfinder robots beside an aircraft, the middle one open and full of suitcases" loading="lazy" decoding="async" width="3000" height="1688" /></div>
         <div class="row-text">
           <h3 class="name">Pathfinder</h3>
           <p class="tagline">Robotic Automation for Baggage and Cargo</p>
           <p class="body">Improves your ground operations efficiency, quality, and safety</p>
-          <ul class="list"><li>Always-on ISO compliant Safety System</li></ul>
+          <ul class="list">
+            <li>Always-on ISO compliant Safety System</li>
+          </ul>
         </div>
-            <div class="panel photo">
-              <img src="/media/robot_loaded.webp" alt="Three Pathfinder robots beside an aircraft, the middle one open and full of suitcases" loading="lazy" decoding="async" width="3000" height="1688" />
-            </div>
       </section>
 
       <section class="zoom night" data-zoom>

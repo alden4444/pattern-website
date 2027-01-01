@@ -22,8 +22,8 @@ export const span = (t: number, a: number, b: number) => {
 };
 
 /** Ease a scroll position toward its target. Based on time, so it moves the same on a 60 and a 120 Hz screen. */
-export const follow = (at: number, target: number, ms: number) => {
-  const next = target + (at - target) * Math.exp(-Math.min(ms, 50) / 95);
+export const follow = (at: number, target: number, ms: number, glide = 95) => {
+  const next = target + (at - target) * Math.exp(-Math.min(ms, 50) / glide);
   return Math.abs(target - next) < 0.0003 ? target : next;
 };
 

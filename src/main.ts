@@ -40,7 +40,7 @@ const onScroll = () => {
   const y = scrollY;
   const pastSunrise = calm ? y > 40 : sunriseHost.getBoundingClientRect().bottom < innerHeight - 8;
   const z = zoomHost.getBoundingClientRect();
-  const night = calm ? z.top < 84 : z.top < (innerHeight - z.height) * 0.6;
+  const night = calm ? z.top < 84 : z.top < (innerHeight - z.height) * 0.45;
   // On arrival there is only the headline. The bar and the rest of the words come in with the first scroll.
   root.classList.toggle('moved', y > innerHeight * 0.08 || isOpen());
   root.classList.toggle('risen', y > innerHeight * (innerWidth > innerHeight ? 0.4 : 0.34));
