@@ -1,7 +1,8 @@
 import '@fontsource/questrial/latin-400.css';
 import './style.css';
+import { menuBar, slider } from './controls';
 import { products } from './products';
-import { connect, dispatch, handoff, plan } from './signs';
+import { dispatch, handoff, plan } from './pulse';
 import { stories } from './stories';
 import { sunrise } from './sunrise';
 import { sunset } from './sunset';
@@ -19,7 +20,6 @@ handoff(find('[data-handoff]'), calm);
 products(find('[data-products]'), {
   plan: plan(find('[data-plan]')),
   dispatch: dispatch(find('[data-dispatch]'), calm),
-  connect: connect(find('[data-connect]')),
 });
 
 /* Navigation: clear over the sunrise, then hides on the way down and returns on the way up. */
@@ -29,17 +29,7 @@ const menu = find('#menu');
 const sunriseHost = find('[data-sunrise]');
 const sunsetHost = find('[data-sunset]');
 
-const setMenu = (open: boolean) => {
-  menu.classList.toggle('open', open);
-  nav.classList.toggle('open', open);
-  menuButton.setAttribute('aria-expanded', String(open));
-  menuButton.textContent = open ? 'Close' : 'Menu';
-};
-menuButton.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
-menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) setMenu(false); });
-addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); menuButton.focus(); }
-});
+const isOpen = menuBar(nav, menuButton, menu);
 
 let lastY = scrollY;
 let queued = false;
@@ -48,13 +38,13 @@ const onScroll = () => {
   const y = scrollY;
   const pastSunrise = calm ? y > 40 : sunriseHost.getBoundingClientRect().bottom < innerHeight - 8;
   const night = sunsetHost.getBoundingClientRect().bottom < innerHeight * 0.6;
-  // On arrival there is only the logo and the headline. The menu and the rest of the words come in with the first scroll.
-  root.classList.toggle('moved', y > innerHeight * 0.08 || menu.classList.contains('open'));
-  root.classList.toggle('risen', y > innerHeight * (innerWidth > innerHeight ? 0.4 : 0.12));
+  // On arrival there is only the headline. The bar and the rest of the words come in with the first scroll.
+  root.classList.toggle('moved', y > innerHeight * 0.08 || isOpen());
+  root.classList.toggle('risen', y > innerHeight * (innerWidth > innerHeight ? 0.4 : 0.34));
   nav.classList.toggle('solid', pastSunrise);
   nav.classList.toggle('dark', night);
   if (Math.abs(y - lastY) > 6) {
-    nav.classList.toggle('away', y > lastY && pastSunrise && !menu.classList.contains('open'));
+    nav.classList.toggle('away', y > lastY && pastSunrise && !isOpen());
     lastY = y;
   }
 };
@@ -63,15 +53,7 @@ addEventListener('scroll', queue, { passive: true });
 addEventListener('resize', queue);
 onScroll();
 
-/* Day and data views */
-const views = find('[data-views]');
-const range = views.querySelector('input')!;
-const setView = () => {
-  views.style.setProperty('--x', range.value);
-  range.setAttribute('aria-valuetext', `${100 - Number(range.value)}% live data`);
-};
-range.addEventListener('input', setView);
-setView();
+slider(find('[data-views]'));
 
 /* Footer: taxiway tiles light up under the pointer and fade out behind it. */
 const lights = find('[data-lights]');

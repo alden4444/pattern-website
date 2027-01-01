@@ -67,6 +67,21 @@ export function drawMark(ctx: CanvasRenderingContext2D, o: MarkOptions) {
   });
 }
 
+/** The logo standing still, in solid colors so nothing behind it shows through. `turn` 0 to 1 flips each tile once all the way round, showing `back` on the way. */
+export function drawLogo(ctx: CanvasRenderingContext2D, o: { x: number; y: number; size: number; color: string; base: string; back?: string; turn?: number }) {
+  PIECES.forEach((p, i) => {
+    const start = [0.55, 0.12, 0, 0.36, 0.24][i];
+    const flip = Math.cos(span(o.turn ?? 0, start, start + 0.45) * Math.PI * 2);
+    ctx.save();
+    ctx.translate(o.x, o.y + (p.logo[1] + 0.5) * o.size);
+    ctx.scale(Math.max(0.02, Math.abs(flip)), 1);
+    ctx.translate((p.logo[0] + 0.5) * o.size, 0);
+    ctx.fillStyle = mix(o.base, flip > 0 ? o.color : o.back ?? o.color, p.tone);
+    quarter(ctx, o.size, p.corner);
+    ctx.restore();
+  });
+}
+
 /** Mix two #rrggbb colours. */
 export function mix(a: string, b: string, t: number) {
   const n = (h: string, i: number) => parseInt(h.slice(i, i + 2), 16);

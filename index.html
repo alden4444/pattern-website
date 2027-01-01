@@ -27,7 +27,6 @@
         <path d="M0 2A1 1 0 0 1 1 1V2z" opacity=".4" />
         <path d="M1 2A1 1 0 0 1 0 3V2z" opacity=".2" />
       </symbol>
-      <clipPath id="logo-window" clipPathUnits="objectBoundingBox"><path transform="scale(.5 .33333)" d="M0 0H1V1A1 1 0 0 1 0 0zM1 0A1 1 0 0 1 2 1H1zM2 1A1 1 0 0 1 1 2V1zM0 2A1 1 0 0 1 1 1V2zM1 2A1 1 0 0 1 0 3V2z" /></clipPath>
     </svg>
 
     <header class="nav" data-nav>
@@ -103,6 +102,7 @@
           <article class="product module" id="view">
             <h4 class="module-name"><a href="#view">View</a></h4>
             <div class="product-more"><div>
+              <p class="body">Managers see every bag, runner and vehicle live.</p>
               <ul class="list"><li>Search your tarmac</li></ul>
             </div></div>
             <div class="panel views" data-views>
@@ -118,7 +118,8 @@
           <article class="product module" id="dispatch">
             <h4 class="module-name"><a href="#dispatch">Dispatch</a></h4>
             <div class="product-more"><div>
-              <ul class="list"><li>Manage gate change on-the-fly</li></ul>
+              <p class="body">Pulse builds optimized multi-stop routes and gives each bag to the best available runner.</p>
+              <ul class="list"><li>Assign efficient pooled missions</li><li>Manage gate change on-the-fly</li></ul>
             </div></div>
             <div class="panel dispatch" data-dispatch></div>
           </article>
@@ -128,8 +129,20 @@
             <div class="product-more"><div>
               <p class="tagline">The Driver Dashboard for your GSE</p>
               <p class="body">Clear mission directions and turn-by-turn navigation in an aftermarket automotive dashboard</p>
+              <details>
+                <summary>Details</summary>
+                <ul class="list">
+                  <li>Driver Performance &amp; Safety Stats</li>
+                  <li>Equipment Mileage and Maintenance Schedules</li>
+                  <li>Reduce training time with task clarity</li>
+                  <li>Dynamically reroutes with gate changes, hot bags, and more</li>
+                  <li>Eliminate missed bags and meet SLAs</li>
+                </ul>
+              </details>
             </div></div>
-            <div class="panel turn" data-connect></div>
+            <div class="panel handset">
+              <img src="/media/connect-phone.webp" alt="The Connect app on a phone, directing a driver to gate N11 with a map and a task list" loading="lazy" width="1260" height="2604" />
+            </div>
           </article>
 
         </div>
@@ -155,6 +168,7 @@
           <details>
                 <summary>Details</summary>
                 <ul class="list">
+                  <li>Scales rapidly with teleoperation edge-case support</li>
                   <li>Always-on ISO compliant Safety System</li>
                   <li>Install in place of expensive, inflexible conveyance infrastructure</li>
                   <li>Centralize operations teams, improve retention, and expand your hiring pool</li>
@@ -181,7 +195,9 @@
         <div class="row-text">
           <h2>We're on a mission to bring predictability and efficiency to the most demanding, fastest paced, dynamic logistics problems on Earth.</h2>
         </div>
-        <img class="logo-window" src="/media/sorting_hall.webp" alt="An airport baggage hall, seen through the Pattern logo" loading="lazy" width="1034" height="1035" />
+        <div class="panel photo fleet">
+          <img src="/media/sorting_hall.webp" alt="An airport baggage hall, with a round baggage carousel overhead" loading="lazy" width="1034" height="1035" />
+        </div>
       </section>
 
       <section class="row night" id="careers">

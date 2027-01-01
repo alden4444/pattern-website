@@ -1,7 +1,7 @@
-import { clamp, drawMark, gradientAt, lerp, span } from './mark';
+import { clamp, drawLogo, drawMark, gradientAt, lerp, mix, span } from './mark';
 import { scene } from './scene';
 
-/** The sun goes down, the taxiway lights come on, a Pathfinder keeps working, and the logo comes up as the moon. */
+/** The logo stands still while a small sun sets behind it, the taxiway lights come on, and a Pathfinder keeps working. */
 export function sunset(host: HTMLElement, calm: boolean) {
   const canvas = host.querySelector('canvas')!;
   const words = host.querySelector('[data-harmony]')!;
@@ -20,10 +20,11 @@ export function sunset(host: HTMLElement, calm: boolean) {
     ctx.beginPath();
     ctx.rect(0, 0, w, y);
     ctx.clip();
-    const size = Math.min(h * (wide ? 0.34 : 0.17), w * (wide ? 0.21 : 0.34));
-    drawMark(ctx, { x: w * (wide ? 0.77 : 0.6), y: lerp(y - size * 0.95, y + size * 1.08, span(q, 0, 0.62)), size, form: 0, from: gradientAt([[0, '#f47c00'], [0.5, '#ff4f1f'], [1, '#ff4f1f']], q), to: '#fff' });
-    const m = Math.min(h * 0.115, w * 0.14);
-    drawMark(ctx, { x: w * (wide ? 0.81 : 0.76), y: lerp(y + m * 2, wide ? h * 0.32 : y - m * 2.6, span(q, 0.46, 0.95)), size: m, form: 1, from: '#fff', to: '#ffffff' });
+    const u = wide ? Math.min(h * 0.17, w * 0.115) : Math.min(h * 0.085, w * 0.19);
+    const x = w * (wide ? 0.79 : 0.74), cyLogo = y - u * (wide ? 1.95 : 1.75);
+    const size = u * 0.72, down = span(q, 0, 0.62), dusk = span(q, 0.5, 0.85);
+    drawMark(ctx, { x: lerp(x + u * 1.05, x - u * 1.2, down), y: lerp(cyLogo - u * 0.95, y + size * 1.08, down), size, form: 0, from: gradientAt([[0, '#f47c00'], [0.5, '#ff4f1f'], [1, '#ff4f1f']], q), to: '#fff' });
+    drawLogo(ctx, { x, y: cyLogo, size: u, color: mix('#3581fa', '#ffffff', dusk), base: mix('#ffffff', '#0b1736', dusk) });
     ctx.restore();
 
     ctx.fillStyle = ground;
@@ -65,7 +66,7 @@ export function sunset(host: HTMLElement, calm: boolean) {
 }
 
 /** Side view of a Pathfinder: white box, open cabin of bags, hazard stripe, quarter-circle headlight. */
-function robot(ctx: CanvasRenderingContext2D, x: number, base: number, u: number, night: number) {
+export function robot(ctx: CanvasRenderingContext2D, x: number, base: number, u: number, night: number) {
   ctx.save();
   ctx.translate(x - u * 0.6, base - u * 0.92);
   if (night > 0) {

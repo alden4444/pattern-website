@@ -1,9 +1,9 @@
 import skyline from './skyline.json';
-import { clamp, drawMark, gradientAt, lerp, mix, span } from './mark';
+import { clamp, drawLogo, drawMark, gradientAt, lerp, mix, span } from './mark';
 
 /**
  * The opening. Pattern's ramp video plays by itself, whole tarmac in view. Scrolling tilts up to the sky,
- * where the sun, built from the logo's quarter-circles, rises from behind the terminal and becomes the logo.
+ * where the Pattern logo stands over the terminal and a small sun, built from the same quarter-circles, rises behind it.
  */
 const { fps, lines, horizon: HORIZON } = skyline;
 const COLS = lines[0].length;
@@ -105,17 +105,23 @@ export function sunrise(host: HTMLElement, calm: boolean) {
     ctx.lineTo(w, 0);
     ctx.clip();
     const rise = span(p, 0, 0.5);
-    const r0 = s.wide ? Math.min(0.2 * w, 0.31 * h) : Math.min(0.36 * w, 0.14 * h);
-    const r1 = s.wide ? Math.min(0.12 * w, (0.66 * h - 112) / 3.1) : Math.min(0.15 * w, 0.065 * h);
-    const end = s.wide ? 100 + r1 * 1.05 : 0.76 * h - r1 * 2.15;
+    const u0 = s.wide ? Math.min(0.12 * w, (0.52 * h - 112) / 3) : Math.min(0.19 * w, 0.085 * h);
+    const u1 = s.wide ? Math.min(0.12 * w, (0.66 * h - 112) / 3.1) : Math.min(0.15 * w, 0.065 * h);
+    const u = lerp(u0, u1, rise);
+    const x = w * lerp(s.wide ? 0.81 : 0.74, s.wide ? 0.81 : 0.79, rise);
+    const y = lerp(s.roof - u0 * 1.62, s.wide ? 100 + u1 * 1.5 : 0.76 * h - u1 * 2.15, rise);
+    // The small sun starts low on the roofline and comes up behind the logo's shoulder.
+    const sun = u * 0.62;
     drawMark(ctx, {
-      x: w * lerp(s.wide ? 0.78 : 0.62, s.wide ? 0.81 : 0.79, rise),
-      y: lerp(s.roof + 2, end, rise),
-      size: lerp(r0, r1, rise),
-      form: clamp((p - 0.42) / 0.45),
+      x: lerp(x - u * 1.35, x + u * 0.98, span(p, 0, 0.9)),
+      y: lerp(s.roof - sun * 0.2, y - u * 0.95, span(p, 0, 0.8)),
+      size: sun,
+      form: 0,
       from: gradientAt([[0, '#f47c00'], [0.3, '#ff9d00'], [0.55, '#ffb800']], p),
       to: '#3581fa',
     });
+    // Each tile turns over once as the light reaches it: blue, gold, blue again.
+    drawLogo(ctx, { x, y, size: u, color: '#3581fa', base: '#f4f4f6', back: '#ffcb05', turn: clamp((p - 0.42) / 0.45) });
     ctx.restore();
     host.classList.add('drawn');
   };

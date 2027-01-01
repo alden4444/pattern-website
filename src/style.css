@@ -61,11 +61,9 @@ h2 { font-size: clamp(38px, 5vw, 84px); }
 .nav.solid { background: var(--white); }
 .nav.solid.dark { background: var(--night); color: var(--white); }
 .nav.away { transform: translateY(-100%); }
-.nav:focus-within { transform: none; }
 html:not(.js) .nav { position: absolute; }
-/* The logo is there from the first second. The rest of the bar comes in with the first scroll. */
-.js:not(.moved) .nav:not(:focus-within) :is(.menu, .menu-button) { opacity: 0; translate: 0 -12px; pointer-events: none; }
-.js .nav .menu, .js .menu-button { transition: opacity 0.5s, translate 0.8s var(--ease), visibility 0s; }
+.js:not(.moved) .nav { transform: translateY(-100%); }
+.nav:focus-within, .js:not(.moved) .nav:focus-within { transform: none; }
 .logo { display: flex; align-items: center; gap: 14px; text-decoration: none; color: #434343; }
 .dark .logo { color: var(--white); }
 .logo-mark { height: 38px; width: 25px; fill: var(--b100); }
@@ -168,10 +166,15 @@ details .list { margin-top: 14px; gap: 8px; font-size: clamp(17px, 1.2vw, 20px);
 .row.robots .name { font-size: clamp(56px, 5.6vw, 108px); }
 #pathfinder .panel { border-radius: 0 0 0 var(--curve); }
 #pathfinder .panel img { object-position: 51% 50%; }
+/* Same outline as the other Pulse pictures, so the one underneath never shows while they change */
+.panel.handset { background: var(--b60); }
+.panel.handset img { position: absolute; top: 8%; left: 50%; translate: -50%; width: min(52%, 50svh); height: auto; }
+.panel.tablet { background: var(--b60); border-radius: var(--curve) 0 0 var(--curve); }
+/* Cropped to the map and directions, the part that explains the product */
+.panel.tablet img { position: absolute; bottom: 0; left: 50%; translate: -50%; width: min(82%, 88svh); height: auto; aspect-ratio: 1100 / 1055; object-fit: cover; object-position: 50% 0; }
 .panel.crew { border-radius: 0 0 0 var(--curve); }
 .crew img { object-position: 50% 10%; }
-/* The Pattern logo as a window onto the airport */
-.logo-window { height: calc(100svh - 128px); min-height: 520px; max-height: 58vw; width: auto; aspect-ratio: 2 / 3; object-fit: cover; clip-path: url(#logo-window); justify-self: center; }
+.fleet img { object-position: 50% 40%; }
 
 .views { --x: 50; --r: 60vw; --edge: calc(var(--x) * 1%); background: var(--ink); }
 .views img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -188,37 +191,36 @@ details .list { margin-top: 14px; gap: 8px; font-size: clamp(17px, 1.2vw, 20px);
 .cap { height: var(--curve); background: var(--cap); border-radius: 0 var(--curve) 0 0; }
 .pulse + .cap { margin-top: 36px; }
 
-/* Pulse's signs */
+/* The moving pictures inside Pulse */
 html:not(.js) .panel:empty { display: none; }
 .plan { background: var(--b20); }
 .dispatch { background: var(--deep); }
-.turn { background: var(--runway); }
-.plan svg, .dispatch svg, .turn svg { width: 100%; height: 100%; }
-.t0 { fill: var(--b100); }
-.t1 { fill: var(--b80); }
-.t2 { fill: var(--b60); }
-.tp { fill: var(--runway); }
-.hour { transform-origin: 0 740px; }
-.plan.ready .hour { animation: grow 0.9s var(--ease) backwards; animation-delay: calc(var(--i) * 70ms); }
+.plan svg, .dispatch svg { width: 100%; height: 100%; }
+.plan text { font-size: 21px; fill: var(--ink); }
+.plan .team path { fill: var(--ink); }
+.plan .peak .team path { fill: var(--deep); }
+.plan .bar { fill: var(--b60); transform-origin: 0 520px; }
+.plan .peak .bar { fill: var(--deep); }
+.plan .floor { fill: none; stroke: var(--ink); stroke-width: 3; }
+.plan.ready .bar { animation: grow 0.9s var(--ease) backwards; animation-delay: calc(var(--i) * 70ms); }
+.plan.ready .team { animation: arrive 0.5s var(--ease) backwards; animation-delay: calc(var(--i) * 70ms + 0.55s); }
 @keyframes grow { from { transform: scaleY(0); } }
-.way { fill: none; stroke: var(--ink); stroke-width: 140; stroke-dasharray: 1 1; }
-.head { fill: var(--ink); }
-.centre { fill: none; stroke: var(--runway); stroke-width: 10; stroke-dasharray: 52 34; }
-.turn.ready .way { animation: drive 0.8s ease-in-out backwards; }
-.turn.ready .head { animation: point 0.35s 0.72s var(--ease) backwards; }
-.turn.ready .centre { animation: appear 0.4s 0.85s backwards; }
-@keyframes drive { from { stroke-dashoffset: 1; } }
-@keyframes point { from { transform: translateX(-210px); opacity: 0; } }
-@keyframes appear { from { opacity: 0; } }
-.dispatch .road { fill: none; stroke: #3f7ff0; stroke-width: 40; stroke-linecap: round; stroke-linejoin: round; }
-.dispatch .route { fill: none; stroke: var(--runway); stroke-width: 9; }
-.dispatch .bag { fill: var(--runway); pointer-events: none; }
-.gate { cursor: pointer; outline: none; }
+@keyframes arrive { from { opacity: 0; transform: translateY(-16px); } }
+.dispatch text { font-size: 23px; fill: var(--white); }
+.dispatch .gate.on text { fill: var(--runway); }
+.dispatch .road { fill: none; stroke: #3f7ff0; stroke-width: 34; stroke-linecap: round; stroke-linejoin: round; }
+.dispatch .room { fill: var(--white); }
+.dispatch .belt { fill: none; stroke: var(--b40); stroke-width: 34; stroke-dasharray: 10 8; }
+.dispatch .route { fill: none; stroke: var(--runway); stroke-width: 7; stroke-linecap: round; }
+.gate { cursor: pointer; }
 .gate rect { fill: transparent; }
 .gate path { fill: var(--b40); transition: fill 0.3s; }
 .gate:hover path { fill: var(--white); }
 .gate.on path { fill: var(--runway); }
 .dispatch .gate:focus-visible { outline: 3px solid var(--white); outline-offset: -4px; }
+.runners path { fill: var(--b40); stroke: var(--deep); stroke-width: 4; }
+.runners .busy { fill: var(--white); }
+.runners .loaded { fill: var(--runway); }
 
 /* One platform, first with people, then with robots */
 .handoff { height: 235vh; background: #b9d4ff; }
@@ -308,6 +310,8 @@ a.story:hover p { text-decoration: underline; text-underline-offset: 6px; }
   html:not(.js) .product { padding-top: 48px; }
   html:not(.js) .module-name { padding-inline: var(--pad); }
   .tabs { margin-top: 32px; padding-inline: var(--pad); overflow-x: auto; scrollbar-width: none; scroll-margin-top: 88px; }
+  .plan text { font-size: 33px; }
+  .dispatch text { font-size: 32px; }
   .views-label { bottom: 16px; left: 16px; }
   .views-data .views-label { right: 16px; }
   .handoff { height: 215vh; }
@@ -322,7 +326,6 @@ a.story:hover p { text-decoration: underline; text-underline-offset: 6px; }
   .story { grid-template-columns: minmax(0, 1fr); }
   .row { grid-template-columns: minmax(0, 1fr); gap: 36px; padding: 72px 0 0; }
   .row-text { padding-inline: var(--pad); }
-  .logo-window { width: calc(100% - 2 * var(--pad)); height: auto; min-height: 0; max-height: none; }
   .panel { height: 108vw; min-height: 0; max-height: none; }
   .views { --r: 120vw; }
   .views-handle { width: 68px; height: 68px; }
