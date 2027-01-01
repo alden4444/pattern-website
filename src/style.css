@@ -231,7 +231,7 @@ html:not(.js) .panel:empty { display: none; }
 
 .proven { position: relative; background: var(--runway); padding: clamp(84px, 9vw, 150px) var(--pad) calc(var(--curve) + 24px); border-radius: 0 var(--curve) 0 0; margin-top: calc(var(--curve) * -1); }
 .calm .proven, html:not(.js) .proven { margin-top: 0; }
-.proven h2 { font-size: clamp(34px, 4vw, 70px); max-width: 13em; }
+.proven h2 { font-size: clamp(34px, 4vw, 70px); max-width: 11em; }
 /* Approved customer stories, one line each, in the same rhythm as the numbers */
 .stories:not([hidden]) { display: grid; margin-top: clamp(32px, 4vw, 64px); }
 .story { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 12px clamp(32px, 4.4vw, 84px); align-items: baseline; padding-block: 26px; text-decoration: none; background: linear-gradient(var(--ink), var(--ink)) 0 0 / 100% 2px no-repeat; }
@@ -255,11 +255,15 @@ a.story:hover p { text-decoration: underline; text-underline-offset: 6px; }
 }
 @keyframes from-left { from { translate: -101% 0; } }
 @keyframes from-right { from { translate: 101% 0; } }
-.numbers { margin-top: clamp(32px, 3.4vw, 56px); }
-.numbers div { display: flex; flex-direction: row-reverse; align-items: baseline; justify-content: space-between; gap: 24px; padding-block: 8px 14px; background: repeating-linear-gradient(90deg, var(--ink) 0 56px, transparent 56px 92px) 0 0 / 100% 6px no-repeat; }
-.numbers dd { font-size: clamp(96px, min(14vw, 21svh), 250px); line-height: 1; letter-spacing: -0.055em; margin-left: -0.02em; }
-.numbers .one dd { margin-left: -0.09em; }
-.numbers dt { font-size: clamp(21px, 2.6vw, 44px); line-height: 1.15; letter-spacing: -0.015em; text-align: right; }
+/* One number leads and two support it, each with its label right underneath */
+.numbers { --big: clamp(190px, min(25.8vw, 42svh), 520px); --small: calc(var(--big) * 0.4); display: grid; grid-template-columns: auto auto; justify-content: start; gap: calc(var(--big) * 0.108) 9vw; margin-top: clamp(40px, 4.2vw, 70px); }
+.numbers div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: calc(var(--small) * 0.02 + 6px); white-space: nowrap; }
+.numbers div:first-child { grid-row: span 2; gap: calc(var(--big) * 0.02 + 6px); }
+.numbers dd { font-size: var(--small); line-height: 0.72; letter-spacing: -0.055em; margin-left: -0.03em; }
+.numbers .one dd { margin-left: -0.13em; }
+.numbers div:first-child dd { font-size: var(--big); }
+.numbers dt { font-size: max(20px, calc(var(--big) * 0.078)); line-height: 1.2; letter-spacing: -0.015em; }
+.numbers div:first-child dt { font-size: calc(var(--big) * 0.116); }
 
 .night { background: var(--night); color: var(--white); }
 
@@ -329,9 +333,11 @@ a.story:hover p { text-decoration: underline; text-underline-offset: 6px; }
   .views-handle { width: 68px; height: 68px; }
   .field { grid-template-columns: minmax(0, 1fr); }
   .field div { height: 92vw; }
-  .numbers div { flex-direction: column-reverse; align-items: flex-start; gap: 0; padding-block: 16px 22px; background-size: 100% 5px; }
-  .numbers dd { font-size: 30vw; line-height: 0.95; }
-  .numbers dt { text-align: left; font-size: 24px; }
+  .numbers { --big: 42vw; --small: 20vw; grid-template-columns: auto auto; justify-content: space-between; gap: 44px 16px; }
+  .numbers div:first-child { grid-row: auto; grid-column: 1 / -1; }
+  .numbers dt { font-size: 18px; }
+  .numbers div:first-child dt { font-size: 26px; }
+  .field { margin-top: 48px; }
   .row.night { padding-top: 56px; }
   .footer { padding-top: 88px; }
   .footer-links { flex-direction: row; justify-content: flex-start; }

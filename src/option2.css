@@ -1,11 +1,6 @@
 /* Option 2: option 1's page with quieter details. Everything here is a small adjustment on top of style.css. */
 .refined { --curve: clamp(72px, 13vw, 200px); }
 
-/* Fine rules and slightly smaller figures */
-.refined .numbers div { background: none; border-top: 2px solid var(--ink); padding-block: 14px 20px; }
-.refined .numbers dd { font-size: clamp(88px, min(11.5vw, 18svh), 206px); letter-spacing: -0.05em; }
-.refined .numbers dt { font-size: clamp(20px, 2vw, 34px); }
-
 .refined .list li { grid-template-columns: 11px 1fr; gap: 16px; }
 .refined .list li::before { width: 11px; height: 11px; margin-top: 0.42em; border-radius: 0 11px 0 0; }
 
@@ -14,7 +9,5 @@
 .refined .views-line { border-width: 2px; }
 
 @media (max-width: 860px) {
-  .refined .numbers div { padding-block: 18px 22px; }
-  .refined .numbers dd { font-size: 26vw; }
   .refined .views-handle { width: 56px; height: 56px; }
 }
