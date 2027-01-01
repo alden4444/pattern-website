@@ -2,8 +2,8 @@ import skyline from './skyline.json';
 import { clamp, drawMark, gradientAt, lerp, mix, span } from './mark';
 
 /**
- * The opening. Pattern's ramp video plays by itself and the airport never moves. A small sun, built from the
- * same quarter-circles as the Pattern logo, hangs in the clear sky and unfolds into the logo with the scroll.
+ * The opening. Pattern's ramp video plays by itself and the airport never moves. With the scroll a sun, built from
+ * the same quarter-circles as the Pattern logo, rises from behind the roof. Once it is clear of it, it unfolds into the logo.
  */
 const { fps, lines, horizon: HORIZON } = skyline;
 const COLS = lines[0].length;
@@ -114,16 +114,26 @@ export function sunrise(host: HTMLElement, calm: boolean) {
     const gap = h * 0.05;
     const full = s.wide ? Math.min(0.115 * w, (s.roof - gap - 92) / 3) : Math.max(12, Math.min((w - words.pad - words.right - 14) / 2, words.headline / 3));
     const top = s.wide ? 92 + (s.roof - gap - 92 - full * 3) / 2 : words.top + (words.headline - full * 3) / 2;
-    const form = calm ? 1 : clamp((p - 0.03) / 0.52), grown = span(form, 0, 0.9);
+    const rise = calm ? 1 : span(p, 0, 0.34), form = calm ? 1 : clamp((p - 0.27) / 0.4);
+    const size = lerp(s.wide ? full : Math.max(full, 0.12 * w), full, rise);
+    const la = lines[frameAt(a.time)], ra = horizonAt(a.time);
+    const lb = b ? lines[frameAt(b.time)] : la, rb = b ? horizonAt(b.time) : ra;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    for (let i = 0; i < COLS; i++) ctx.lineTo(s.left + (i / (COLS - 1)) * s.iw, s.roof + lerp(la[i] / UNIT - ra, lb[i] / UNIT - rb, b ? k : 0) * s.ih);
+    ctx.lineTo(w, 0);
+    ctx.clip();
     drawMark(ctx, {
-      x: s.wide ? w * 0.81 : w - words.pad - full,
-      y: top + full * lerp(1.5, 1, grown),
-      size: full * lerp(0.62, 1, grown),
+      x: s.wide ? w * 0.81 : w - words.pad - lerp(size, full, rise),
+      y: lerp(s.roof + size * 0.1, top + full, rise),
+      size,
       form,
-      from: gradientAt([[0, '#f47c00'], [1, '#ffb800']], form),
+      from: gradientAt([[0, '#f47c00'], [0.3, '#ff9d00'], [0.6, '#ffb800'], [1, '#ffb800']], p),
       to: '#3581fa',
       base: '#f4f4f6',
     });
+    ctx.restore();
     host.classList.add('drawn');
   };
 
