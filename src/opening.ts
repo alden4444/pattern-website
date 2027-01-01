@@ -40,7 +40,8 @@ export function opening(host: HTMLElement, calm: boolean) {
     const u = u0 * Math.pow(Math.hypot(w, h) / 2 / 0.44 / u0, open);
     const pad = wide ? Math.min(72, w * 0.042) : 20;
     const x = lerp(wide ? w - pad - u0 * 1.05 : w - pad - u0, w / 2, open);
-    const y = lerp(wide ? 120 + u0 * 1.5 : h - 24 - u0 * 1.5, h / 2, open);
+    // Level with the middle of the words beside it.
+    const y = lerp(wide ? h / 2 + 44 : h - 24 - u0 * 1.5, h / 2, open);
     const iw = Math.max(w, (h * 16) / 9), ih = (iw * 9) / 16;
     // On a phone the picture starts lower, so the robots sit inside the logo.
     const drop = wide ? 0 : (y - h * 0.5) * (1 - span(p, 0, 0.6));

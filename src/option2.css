@@ -10,7 +10,7 @@
 .opening-words h1 { font-size: min(6.25vw, 13svh, 132px); line-height: 1; letter-spacing: -0.036em; }
 .opening-words h1 span { display: block; }
 .opening-words .lead { font-size: clamp(19px, 1.6vw, 28px); max-width: 27em; }
-.opening-still { position: absolute; right: var(--pad); top: 120px; height: calc(100svh - 190px); width: auto; aspect-ratio: 2 / 3; object-fit: cover; object-position: 72% 50%; clip-path: url(#logo-window); }
+.opening-still { position: absolute; right: var(--pad); top: calc(50% + 44px); translate: 0 -50%; height: min(49.5vw, calc(100svh - 190px)); width: auto; aspect-ratio: 2 / 3; object-fit: cover; object-position: 72% 50%; clip-path: url(#logo-window); }
 .js .opening-still { visibility: hidden; }
 html:not(.js) .opening, .calm .opening { height: 100svh; }
 html:not(.js) .opening :is(canvas, .pause), .calm .pause { display: none; }
@@ -78,7 +78,7 @@ html:not(.js) .views.wide :is(input, .views-handle) { display: none; }
   .opening-words { top: 96px; translate: none; width: auto; right: var(--pad); gap: 22px; }
   .opening-words h1 { font-size: min(11.3vw, 64px); }
   .opening-words h1 span { display: inline; }
-  .opening-still { top: auto; bottom: 24px; right: 20px; height: 38svh; }
+  .opening-still { top: auto; translate: none; bottom: 24px; right: 20px; height: 38svh; }
   .columns { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .columns div { flex-direction: row-reverse; justify-content: space-between; align-items: baseline; padding-block: 16px; }
   .columns dd { font-size: min(19.5vw, 120px); }

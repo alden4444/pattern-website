@@ -1,7 +1,7 @@
 import { clamp, drawMark, gradientAt, lerp, span } from './mark';
 import { scene } from './scene';
 
-/** The logo turns into a small sun and sets, then comes back up white for the night. Meanwhile the taxiway lights come on, and a Pathfinder keeps working. */
+/** The logo folds into a small sun for dusk and unfolds again in white for the night. Meanwhile the taxiway lights come on, and a Pathfinder keeps working. */
 export function sunset(host: HTMLElement, calm: boolean) {
   const canvas = host.querySelector('canvas')!;
   const words = host.querySelector('[data-harmony]')!;
@@ -16,17 +16,19 @@ export function sunset(host: HTMLElement, calm: boolean) {
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, h);
 
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, w, y);
-    ctx.clip();
+    // The logo stays in one place: it folds into a small sun for dusk, then unfolds again in white for the night.
     const u = wide ? Math.min(h * 0.165, w * 0.112) : Math.min(h * 0.082, w * 0.18);
-    const x = w * (wide ? 0.79 : 0.74), stand = y - h * (wide ? 0.05 : 0.025) - u * 1.5;
-    // The logo turns into a small sun, sets, and comes back up white.
-    const size = u * lerp(1, 0.66, span(q, 0.08, 0.34));
-    drawMark(ctx, { x, y: lerp(stand, y + size * 1.1, span(q, 0.26, 0.56)), size, form: 1 - clamp((q - 0.08) / 0.28), from: gradientAt([[0, '#f47c00'], [0.5, '#ff4f1f'], [1, '#ff4f1f']], q), to: '#3581fa', base: '#ffffff' });
-    drawMark(ctx, { x, y: lerp(y + u * 2.1, stand, span(q, 0.52, 0.92)), size: u, form: 1, from: '#fff', to: '#ffffff' });
-    ctx.restore();
+    const top = y - h * (wide ? 0.08 : 0.035) - u * 3;
+    const night = q > 0.5, form = night ? clamp((q - 0.56) / 0.32) : 1 - clamp((q - 0.06) / 0.34), grown = span(form, 0, 0.9);
+    drawMark(ctx, {
+      x: w * (wide ? 0.79 : 0.74),
+      y: top + u * lerp(1.5, 1, grown),
+      size: u * lerp(0.62, 1, grown),
+      form,
+      from: gradientAt([[0, '#f47c00'], [0.5, '#ff4f1f'], [0.8, '#ffd9a0'], [1, '#ffffff']], q),
+      to: night ? '#ffffff' : '#3581fa',
+      base: night ? undefined : '#ffffff',
+    });
 
     ctx.fillStyle = ground;
     ctx.fillRect(0, y, w, h - y);

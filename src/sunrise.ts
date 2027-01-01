@@ -2,14 +2,13 @@ import skyline from './skyline.json';
 import { clamp, drawMark, gradientAt, lerp, mix, span } from './mark';
 
 /**
- * The opening. Pattern's ramp video plays by itself, whole tarmac in view. Scrolling tilts up to the sky,
- * where the Pattern logo stands over the terminal. It arrives as a small sun, built from the same quarter-circles, and turns into the logo.
+ * The opening. Pattern's ramp video plays by itself and the airport never moves. A small sun, built from the
+ * same quarter-circles as the Pattern logo, hangs in the clear sky and unfolds into the logo with the scroll.
  */
 const { fps, lines, horizon: HORIZON } = skyline;
 const COLS = lines[0].length;
 const UNIT = 2160; // skyline values are stored as rows of a 2160-row frame
 const FADE = 1; // seconds of dissolve where the video loops
-const TURN = 2400; // milliseconds from sun to logo
 
 type Shot = { source: CanvasImageSource; time: number };
 
@@ -22,13 +21,28 @@ export function sunrise(host: HTMLElement, calm: boolean) {
   const videos = [...host.querySelectorAll('video')];
   const button = host.querySelector<HTMLButtonElement>('[data-pause]')!;
 
-  let w = 0, h = 0, dpr = 1, p = calm ? 0 : -1, near = true, paused = calm, lead = 0, stamp = '', morph = calm ? 1 : 0, began = 0;
+  let w = 0, h = 0, dpr = 1, p = calm ? 0 : -1, near = true, paused = calm, lead = 0, stamp = '';
+
+  const copy = host.querySelector<HTMLElement>('.hero-copy')!;
+  const title = copy.querySelector('h1')!;
+  const words = { top: 0, right: 0, bottom: 0, headline: 0, pad: 20 };
 
   const measure = () => {
     const r = canvas.getBoundingClientRect();
     w = r.width; h = r.height; dpr = Math.min(devicePixelRatio || 1, 2);
     for (const c of [canvas, layer]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
     for (const c of [ctx, layerCtx]) { c.setTransform(dpr, 0, 0, dpr, 0, 0); c.imageSmoothingQuality = 'high'; }
+    // Measure the words themselves: the headline's boxes run the full width of the screen.
+    const range = document.createRange(), text = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+    words.right = 0;
+    while (text.nextNode()) {
+      range.selectNodeContents(text.currentNode);
+      for (const q of range.getClientRects()) words.right = Math.max(words.right, q.right - r.left);
+    }
+    words.top = copy.offsetTop + title.offsetTop;
+    words.headline = title.offsetHeight;
+    words.bottom = copy.offsetTop + copy.offsetHeight;
+    words.pad = copy.offsetLeft;
     stamp = '';
   };
 
@@ -40,10 +54,9 @@ export function sunrise(host: HTMLElement, calm: boolean) {
 
   const stage = () => {
     const wide = w > h;
-    const tilt = span(p, 0, 0.7);
-    // Roofline height on screen: high at first so the robots fill the view, lower once the logo needs the sky.
-    const roof = lerp(wide ? 0.52 : 0.62, wide ? 0.66 : 0.76, tilt) * h;
-    const ih = Math.max((w * 9) / 16, (h * (1 - (wide ? 0.52 : 0.62))) / 0.64);
+    // The roofline sits just under the words and stays there, so nothing shifts with the scroll.
+    const roof = clamp(words.bottom + 28, h * (wide ? 0.56 : 0.54), h * (wide ? 0.7 : 0.78));
+    const ih = Math.max((w * 9) / 16, (h - roof) / 0.64);
     const iw = (ih * 16) / 9;
     return { wide, roof, ih, iw, left: clamp(w / 2 - iw * 0.57, w - iw, 0) };
   };
@@ -97,40 +110,28 @@ export function sunrise(host: HTMLElement, calm: boolean) {
       ctx.drawImage(layer, 0, 0, w, h);
       ctx.globalAlpha = 1;
     }
-    const la = lines[frameAt(a.time)], ra = horizonAt(a.time);
-    const lb = b ? lines[frameAt(b.time)] : la, rb = b ? horizonAt(b.time) : ra;
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    for (let i = 0; i < COLS; i++) ctx.lineTo(s.left + (i / (COLS - 1)) * s.iw, s.roof + lerp(la[i] / UNIT - ra, lb[i] / UNIT - rb, b ? k : 0) * s.ih);
-    ctx.lineTo(w, 0);
-    ctx.clip();
-    // The logo stands clear of the roofline and grows a little as the view tilts up.
-    const gap = h * (s.wide ? 0.045 : 0.025);
-    const rise = span(p, 0, 0.5);
-    const full = s.wide ? Math.min(0.115 * w, (s.roof - gap - 84) / 3) : lerp(Math.min(0.18 * w, 0.08 * h), Math.min(0.14 * w, 0.06 * h, (w - 258) / 2), rise);
-    // It arrives as a small sun on the roofline and turns into the Pattern logo by itself.
-    const up = span(morph, 0, 0.72), form = clamp((morph - 0.3) / 0.7);
-    const size = full * lerp(0.62, 1, span(morph, 0.3, 1));
+    // The logo has its own patch of sky: between the bar and the roof, or beside the headline on a phone.
+    const gap = h * 0.05;
+    const full = s.wide ? Math.min(0.115 * w, (s.roof - gap - 92) / 3) : Math.max(12, Math.min((w - words.pad - words.right - 14) / 2, words.headline / 3));
+    const top = s.wide ? 92 + (s.roof - gap - 92 - full * 3) / 2 : words.top + (words.headline - full * 3) / 2;
+    const form = calm ? 1 : clamp((p - 0.03) / 0.52), grown = span(form, 0, 0.9);
     drawMark(ctx, {
-      x: s.wide ? w * 0.81 : lerp(w * 0.74, w - 20 - full, rise),
-      y: lerp(s.roof + size * 0.25, s.roof - gap - full * 1.5, up),
-      size,
+      x: s.wide ? w * 0.81 : w - words.pad - full,
+      y: top + full * lerp(1.5, 1, grown),
+      size: full * lerp(0.62, 1, grown),
       form,
-      from: gradientAt([[0, '#f47c00'], [1, '#ffb800']], morph),
+      from: gradientAt([[0, '#f47c00'], [1, '#ffb800']], form),
       to: '#3581fa',
       base: '#f4f4f6',
     });
-    ctx.restore();
     host.classList.add('drawn');
   };
 
   const play = (v: HTMLVideoElement) => { void v.play().catch(() => {}); };
 
-  const tick = (time: number) => {
+  const tick = () => {
     if (!near) return;
     requestAnimationFrame(tick);
-    if (morph < 1 && host.classList.contains('drawn')) { began ||= time; morph = clamp((time - began - 350) / TURN); }
     const r = host.getBoundingClientRect();
     const target = calm ? 0 : clamp(-r.top / Math.max(1, r.height - innerHeight));
     p = p < 0 ? target : Math.abs(target - p) < 0.0004 ? target : p + (target - p) * 0.14;
@@ -140,7 +141,7 @@ export function sunrise(host: HTMLElement, calm: boolean) {
     const left = ready ? a.duration - a.currentTime : Infinity;
     if (left < FADE && b.paused && !paused) { b.currentTime = 0; play(b); }
     const blending = left < FADE && b.readyState >= 2;
-    const now = `${p.toFixed(5)}|${morph}|${ready ? a.currentTime : 'poster'}|${blending ? b.currentTime : ''}`;
+    const now = `${p.toFixed(5)}|${ready ? a.currentTime : 'poster'}|${blending ? b.currentTime : ''}`;
     if (now === stamp) return;
     stamp = now;
     if (ready) draw({ source: a, time: a.currentTime }, blending ? { source: b, time: b.currentTime } : null, blending ? span(1 - left / FADE, 0, 0.92) : 0);
@@ -159,6 +160,7 @@ export function sunrise(host: HTMLElement, calm: boolean) {
 
   measure();
   new ResizeObserver(measure).observe(canvas);
+  void document.fonts.ready.then(measure);
   new IntersectionObserver(([e]) => {
     const was = near;
     near = e.isIntersecting;
