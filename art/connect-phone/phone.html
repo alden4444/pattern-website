@@ -1,0 +1,54 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face { font-family: Questrial; src: url(../../node_modules/@fontsource/questrial/files/questrial-latin-400-normal.woff2); }
+* { box-sizing: border-box; margin: 0; }
+body { width: 630px; height: 1302px; background: transparent; font: 400 24px/1.2 Questrial; color: #1c1e22; }
+.key { position: absolute; width: 8px; background: #3c4048; border-radius: 3px; }
+.phone { position: absolute; inset: 0 5px; border-radius: 104px; background: #08090b; border: 5px solid #33373e; }
+.screen { position: absolute; left: 24px; top: 20px; width: 582px; height: 1262px; border-radius: 84px; overflow: hidden; background: #fff; }
+.island { position: absolute; left: 207px; top: 16px; width: 168px; height: 48px; border-radius: 24px; background: #08090b; }
+.bar { position: absolute; left: 40px; right: 36px; display: flex; justify-content: space-between; align-items: center; }
+.move { position: absolute; top: 140px; left: 0; width: 582px; height: 196px; background: #1b62de; color: #fff; border-radius: 0 0 98px 0; z-index: 2; }
+.move p { position: absolute; left: 36px; top: 28px; font-size: 23px; }
+.move b { position: absolute; left: 32px; top: 56px; font-weight: 400; font-size: 118px; line-height: 1; letter-spacing: -.045em; }
+.move dl { position: absolute; left: 342px; top: 38px; width: 180px; display: grid; grid-template-columns: 1fr auto; row-gap: 9px; font-size: 25px; }
+.move dd { text-align: right; }
+.map { position: absolute; left: 0; top: 260px; width: 582px; height: 640px; overflow: hidden; background: #b0cefd; }
+.map svg { position: absolute; left: 0; top: 0; }
+.list { position: absolute; left: 0; top: 792px; width: 582px; height: 470px; background: #fff; border-radius: 76px 0 0 0; padding: 32px 36px; }
+.list h1 { font-weight: 400; font-size: 31px; letter-spacing: -.02em; margin-left: 74px; margin-bottom: 18px; }
+.step { position: relative; display: flex; gap: 22px; height: 90px; color: #50545b; }
+.step:not(:last-child)::before { content: ''; position: absolute; left: 24px; top: 52px; width: 4px; height: 38px; background: #d7e6fe; }
+.step i { flex: none; width: 52px; height: 52px; border-radius: 50%; background: #d7e6fe; display: grid; place-items: center; }
+.step svg { width: 32px; fill: none; stroke: #1b62de; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.step h2 { font-weight: 400; font-size: 28px; line-height: 1.1; letter-spacing: -.01em; }
+.step p { font-size: 20px; margin-top: 3px; }
+.step.on { color: #1c1e22; }
+.step.on i { background: #1b62de; } .step.on svg { stroke: #fff; }
+</style>
+<div class="key" style="left:0;top:255px;height:87px"></div><div class="key" style="left:0;top:363px;height:87px"></div><div class="key" style="right:0;top:300px;height:138px"></div>
+<div class="phone"></div>
+<div class="screen">
+  <div class="island"></div>
+  <div class="bar" style="top:25px;left:45px;right:45px"><span>10:41</span><span>86%</span></div>
+  <div class="bar" style="top:88px;height:40px"><span>SEA</span><span>10:41 am</span><span>46°</span><svg id="mark" width="26" height="39" viewBox="0 0 2 3"></svg></div>
+  <div class="map"><svg id="map" width="582" height="640" viewBox="0 0 582 640"></svg></div>
+  <div class="move"><p>Move</p><b>N11</b><dl><dt>Unload:</dt><dd>TUS</dd><dt>Miles:</dt><dd>0.3</dd><dt>Time:</dt><dd>00:07</dd></dl></div>
+  <div class="list"><h1>Task List</h1></div>
+</div>
+<script>
+// Screenshot pixels to phone pixels: same crop as the first phone picture.
+const k = .775, X = (x) => x * k - 148, Y = (y) => y * k - 240, P = (a) => a.map(([x, y]) => X(x) + ' ' + Y(y)).join('L');
+const gates = [['N18',330,596],['N15',220,626],['N15',267,622],['N13',235,651],["N12",297,667],['N19',403,613],['N1',498,621],['N1',535,637],['N2',572,627],['N3',636,640],['N5',638,673],['N9',490,677],['N8',574,692],['C18',210,840],['C18',231,874],['C17',356,844],['C11',357,906],['C9',358,979],['D5',925,849],['D4',914,894],['D3',868,942],['D3',927,934],['D2',829,1003],["N11",358,664]];
+const chip = ([t, x, y]) => { const on = t === 'N11', w = on ? 50 : 35, h = on ? 30 : 21, r = h / 2, l = X(x) - w / 2, m = Y(y) - h / 2;
+  return `<path d="M${l} ${m}h${w - r}a${r} ${r} 0 0 1 0 ${h}h-${w - r}z" fill="${on ? '#ffcb05' : '#fff'}" stroke="${on ? '#ffcb05' : '#1b62de'}" stroke-width="1.3"/><text x="${l + w / 2 - 2}" y="${Y(y) + (on ? 7 : 5)}" text-anchor="middle" font-size="${on ? 20 : 14}" fill="#1c1e22">${t}</text>`; };
+map.innerHTML = `<image href="map.png" x="${X(180)}" y="${Y(320)}" width="${770 * k}" height="${742 * k}"/>
+  <path d="M${P([[316,695],[459,722],[352,797],[468,823],[556,833]])}" fill="none" stroke="#1b62de" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M${P([[550.5,830],[561.5,830],[559,945],[545,945]])}z" fill="#1b62de"/>
+  <ellipse cx="${X(552)}" cy="${Y(945)}" rx="19" ry="10" fill="#ffcb05" stroke="#fff" stroke-width="3"/>${gates.map(chip).join('')}`;
+// The five quarter-circles of the Pattern logo, as in src/mark.ts.
+const quarter = (c) => ['M1 1H0A1 1 0 0 1 1 0Z','M0 1V0A1 1 0 0 1 1 1Z','M0 0H1A1 1 0 0 1 0 1Z','M1 0V1A1 1 0 0 1 0 0Z'][c];
+mark.innerHTML = [[2,.2,0,2],[2,.6,1,1],[1,.8,1,0],[0,.4,0,1],[3,1,0,0]].map(([c, o, x, y]) => `<path d="${quarter(c)}" transform="translate(${x} ${y})" fill="#3581fa" opacity="${o}"/>`).join('');
+const drive = '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="8"/><path d="M16 4v4M16 24v4M4 16h4M24 16h4"/></svg>', unload = '<svg viewBox="0 0 32 32"><path d="M9 15l7-7 7 7M9 24l7-7 7 7"/></svg>';
+document.querySelector('.list').insertAdjacentHTML('beforeend', [['Drive to N11','Active',drive],['Unload for TUS','Next',unload],['Drive to N17','Future',drive],['Unload for AUS','Future',unload]].map(([a, b, i], n) => `<div class="step${n ? '' : ' on'}"><i>${i}</i><div><h2>${a}</h2><p>${b}</p></div></div>`).join(''));
+</script>
