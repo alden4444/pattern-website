@@ -172,8 +172,8 @@ details .list { margin-top: 14px; gap: 8px; font-size: clamp(17px, 1.2vw, 20px);
 .panel.tablet { background: var(--b60); border-radius: var(--curve) 0 0 var(--curve); }
 /* Cropped to the map and directions, the part that explains the product */
 .panel.tablet img { position: absolute; bottom: 0; left: 50%; translate: -50%; width: min(82%, 88svh); height: auto; aspect-ratio: 1100 / 1055; object-fit: cover; object-position: 50% 0; }
-.panel.crew { border-radius: 0 0 0 var(--curve); }
-.crew img { object-position: 72% 0; }
+.panel.crew { display: grid; place-items: center; border-radius: 0 0 0 var(--curve); background: var(--deep); }
+.crew svg { height: 74%; }
 /* Keeps the whole Pathfinder in view at every screen shape */
 .fleet img { object-position: 85% 15%; }
 
