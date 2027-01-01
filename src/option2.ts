@@ -4,6 +4,7 @@ import './option2.css';
 import { menuBar, slider } from './controls';
 import { clamp, span } from './mark';
 import { opening } from './opening';
+import { plan } from './pulse';
 
 const root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -12,6 +13,12 @@ const find = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 
 opening(find('[data-opening]'), calm);
 slider(find('[data-views]'));
+
+/* The day's bags grow when the chart comes into view. */
+const chart = find('[data-plan]');
+const grow = plan(chart);
+chart.classList.remove('ready');
+new IntersectionObserver(([e], self) => { if (e.isIntersecting) { grow(); self.disconnect(); } }, { threshold: 0.35 }).observe(chart);
 
 const nav = find('[data-nav]');
 const isOpen = menuBar(nav, find('.menu-button'), find('#menu'));

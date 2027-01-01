@@ -1,14 +1,15 @@
 import skyline from './skyline.json';
-import { clamp, drawLogo, drawMark, gradientAt, lerp, mix, span } from './mark';
+import { clamp, drawMark, gradientAt, lerp, mix, span } from './mark';
 
 /**
  * The opening. Pattern's ramp video plays by itself, whole tarmac in view. Scrolling tilts up to the sky,
- * where the Pattern logo stands over the terminal and a small sun, built from the same quarter-circles, rises behind it.
+ * where the Pattern logo stands over the terminal. It arrives as a small sun, built from the same quarter-circles, and turns into the logo.
  */
 const { fps, lines, horizon: HORIZON } = skyline;
 const COLS = lines[0].length;
 const UNIT = 2160; // skyline values are stored as rows of a 2160-row frame
 const FADE = 1; // seconds of dissolve where the video loops
+const TURN = 2400; // milliseconds from sun to logo
 
 type Shot = { source: CanvasImageSource; time: number };
 
@@ -21,7 +22,7 @@ export function sunrise(host: HTMLElement, calm: boolean) {
   const videos = [...host.querySelectorAll('video')];
   const button = host.querySelector<HTMLButtonElement>('[data-pause]')!;
 
-  let w = 0, h = 0, dpr = 1, p = calm ? 0 : -1, near = true, paused = calm, lead = 0, stamp = '';
+  let w = 0, h = 0, dpr = 1, p = calm ? 0 : -1, near = true, paused = calm, lead = 0, stamp = '', morph = calm ? 1 : 0, began = 0;
 
   const measure = () => {
     const r = canvas.getBoundingClientRect();
@@ -104,33 +105,32 @@ export function sunrise(host: HTMLElement, calm: boolean) {
     for (let i = 0; i < COLS; i++) ctx.lineTo(s.left + (i / (COLS - 1)) * s.iw, s.roof + lerp(la[i] / UNIT - ra, lb[i] / UNIT - rb, b ? k : 0) * s.ih);
     ctx.lineTo(w, 0);
     ctx.clip();
+    // The logo stands clear of the roofline and grows a little as the view tilts up.
+    const gap = h * (s.wide ? 0.045 : 0.025);
     const rise = span(p, 0, 0.5);
-    const u0 = s.wide ? Math.min(0.12 * w, (0.52 * h - 112) / 3) : Math.min(0.19 * w, 0.085 * h);
-    const u1 = s.wide ? Math.min(0.12 * w, (0.66 * h - 112) / 3.1) : Math.min(0.15 * w, 0.065 * h);
-    const u = lerp(u0, u1, rise);
-    const x = w * lerp(s.wide ? 0.81 : 0.74, s.wide ? 0.81 : 0.79, rise);
-    const y = lerp(s.roof - u0 * 1.62, s.wide ? 100 + u1 * 1.5 : 0.76 * h - u1 * 2.15, rise);
-    // The small sun starts low on the roofline and comes up behind the logo's shoulder.
-    const sun = u * 0.62;
+    const full = s.wide ? Math.min(0.115 * w, (s.roof - gap - 84) / 3) : lerp(Math.min(0.18 * w, 0.08 * h), Math.min(0.14 * w, 0.06 * h, (w - 258) / 2), rise);
+    // It arrives as a small sun on the roofline and turns into the Pattern logo by itself.
+    const up = span(morph, 0, 0.72), form = clamp((morph - 0.3) / 0.7);
+    const size = full * lerp(0.62, 1, span(morph, 0.3, 1));
     drawMark(ctx, {
-      x: lerp(x - u * 1.35, x + u * 0.98, span(p, 0, 0.9)),
-      y: lerp(s.roof - sun * 0.2, y - u * 0.95, span(p, 0, 0.8)),
-      size: sun,
-      form: 0,
-      from: gradientAt([[0, '#f47c00'], [0.3, '#ff9d00'], [0.55, '#ffb800']], p),
+      x: s.wide ? w * 0.81 : lerp(w * 0.74, w - 20 - full, rise),
+      y: lerp(s.roof + size * 0.25, s.roof - gap - full * 1.5, up),
+      size,
+      form,
+      from: gradientAt([[0, '#f47c00'], [1, '#ffb800']], morph),
       to: '#3581fa',
+      base: '#f4f4f6',
     });
-    // Each tile turns over once as the light reaches it: blue, gold, blue again.
-    drawLogo(ctx, { x, y, size: u, color: '#3581fa', base: '#f4f4f6', back: '#ffcb05', turn: clamp((p - 0.42) / 0.45) });
     ctx.restore();
     host.classList.add('drawn');
   };
 
   const play = (v: HTMLVideoElement) => { void v.play().catch(() => {}); };
 
-  const tick = () => {
+  const tick = (time: number) => {
     if (!near) return;
     requestAnimationFrame(tick);
+    if (morph < 1 && host.classList.contains('drawn')) { began ||= time; morph = clamp((time - began - 350) / TURN); }
     const r = host.getBoundingClientRect();
     const target = calm ? 0 : clamp(-r.top / Math.max(1, r.height - innerHeight));
     p = p < 0 ? target : Math.abs(target - p) < 0.0004 ? target : p + (target - p) * 0.14;
@@ -140,7 +140,7 @@ export function sunrise(host: HTMLElement, calm: boolean) {
     const left = ready ? a.duration - a.currentTime : Infinity;
     if (left < FADE && b.paused && !paused) { b.currentTime = 0; play(b); }
     const blending = left < FADE && b.readyState >= 2;
-    const now = `${p.toFixed(5)}|${ready ? a.currentTime : 'poster'}|${blending ? b.currentTime : ''}`;
+    const now = `${p.toFixed(5)}|${morph}|${ready ? a.currentTime : 'poster'}|${blending ? b.currentTime : ''}`;
     if (now === stamp) return;
     stamp = now;
     if (ready) draw({ source: a, time: a.currentTime }, blending ? { source: b, time: b.currentTime } : null, blending ? span(1 - left / FADE, 0, 0.92) : 0);

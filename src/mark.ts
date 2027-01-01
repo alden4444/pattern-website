@@ -43,6 +43,8 @@ export type MarkOptions = {
   from: string;
   to: string;
   spin?: number;
+  /** Solid color under the logo side, so its tints stay true on any sky. */
+  base?: string;
 };
 
 export function drawMark(ctx: CanvasRenderingContext2D, o: MarkOptions) {
@@ -60,23 +62,9 @@ export function drawMark(ctx: CanvasRenderingContext2D, o: MarkOptions) {
     ctx.scale(Math.max(0.02, Math.abs(flip)), 1);
     ctx.translate(px * o.size, 0);
     if (o.spin) ctx.rotate(o.spin);
-    ctx.globalAlpha *= p.tone * fade;
-    ctx.fillStyle = flip > 0 ? o.from : o.to;
-    quarter(ctx, o.size, p.corner);
-    ctx.restore();
-  });
-}
-
-/** The logo standing still, in solid colors so nothing behind it shows through. `turn` 0 to 1 flips each tile once all the way round, showing `back` on the way. */
-export function drawLogo(ctx: CanvasRenderingContext2D, o: { x: number; y: number; size: number; color: string; base: string; back?: string; turn?: number }) {
-  PIECES.forEach((p, i) => {
-    const start = [0.55, 0.12, 0, 0.36, 0.24][i];
-    const flip = Math.cos(span(o.turn ?? 0, start, start + 0.45) * Math.PI * 2);
-    ctx.save();
-    ctx.translate(o.x, o.y + (p.logo[1] + 0.5) * o.size);
-    ctx.scale(Math.max(0.02, Math.abs(flip)), 1);
-    ctx.translate((p.logo[0] + 0.5) * o.size, 0);
-    ctx.fillStyle = mix(o.base, flip > 0 ? o.color : o.back ?? o.color, p.tone);
+    const solid = flip <= 0 && o.base;
+    ctx.globalAlpha *= solid ? fade : p.tone * fade;
+    ctx.fillStyle = solid ? mix(solid, o.to, p.tone) : flip > 0 ? o.from : o.to;
     quarter(ctx, o.size, p.corner);
     ctx.restore();
   });

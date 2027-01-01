@@ -1,7 +1,7 @@
-import { clamp, drawLogo, drawMark, gradientAt, lerp, mix, span } from './mark';
+import { clamp, drawMark, gradientAt, lerp, span } from './mark';
 import { scene } from './scene';
 
-/** The logo stands still while a small sun sets behind it, the taxiway lights come on, and a Pathfinder keeps working. */
+/** The logo turns into a small sun and sets, then comes back up white for the night. Meanwhile the taxiway lights come on, and a Pathfinder keeps working. */
 export function sunset(host: HTMLElement, calm: boolean) {
   const canvas = host.querySelector('canvas')!;
   const words = host.querySelector('[data-harmony]')!;
@@ -20,11 +20,12 @@ export function sunset(host: HTMLElement, calm: boolean) {
     ctx.beginPath();
     ctx.rect(0, 0, w, y);
     ctx.clip();
-    const u = wide ? Math.min(h * 0.17, w * 0.115) : Math.min(h * 0.085, w * 0.19);
-    const x = w * (wide ? 0.79 : 0.74), cyLogo = y - u * (wide ? 1.95 : 1.75);
-    const size = u * 0.72, down = span(q, 0, 0.62), dusk = span(q, 0.5, 0.85);
-    drawMark(ctx, { x: lerp(x + u * 1.05, x - u * 1.2, down), y: lerp(cyLogo - u * 0.95, y + size * 1.08, down), size, form: 0, from: gradientAt([[0, '#f47c00'], [0.5, '#ff4f1f'], [1, '#ff4f1f']], q), to: '#fff' });
-    drawLogo(ctx, { x, y: cyLogo, size: u, color: mix('#3581fa', '#ffffff', dusk), base: mix('#ffffff', '#0b1736', dusk) });
+    const u = wide ? Math.min(h * 0.165, w * 0.112) : Math.min(h * 0.082, w * 0.18);
+    const x = w * (wide ? 0.79 : 0.74), stand = y - h * (wide ? 0.05 : 0.025) - u * 1.5;
+    // The logo turns into a small sun, sets, and comes back up white.
+    const size = u * lerp(1, 0.66, span(q, 0.08, 0.34));
+    drawMark(ctx, { x, y: lerp(stand, y + size * 1.1, span(q, 0.26, 0.56)), size, form: 1 - clamp((q - 0.08) / 0.28), from: gradientAt([[0, '#f47c00'], [0.5, '#ff4f1f'], [1, '#ff4f1f']], q), to: '#3581fa', base: '#ffffff' });
+    drawMark(ctx, { x, y: lerp(y + u * 2.1, stand, span(q, 0.52, 0.92)), size: u, form: 1, from: '#fff', to: '#ffffff' });
     ctx.restore();
 
     ctx.fillStyle = ground;

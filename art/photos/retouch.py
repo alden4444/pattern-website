@@ -40,6 +40,7 @@ J={ # name: source, crop, clutter, look  (all in a 1500-wide view of the source)
 'on_the_ramp':('cd90f0c997cc',(470,356,1110,1008),[[(484,585),(514,585),(516,722),(494,722)],box(534,357,596,410)],dict(lift=.25,sat=.95,blue=.8,warm=.03)),
 'crew_at_belt':('cd90f0c997cc',(962,331,1500,869),[],dict(lift=.3,sat=.95,blue=.8,warm=.03)),
 'sorting_hall':('013ba191f3ef',(0,40,748,788),[],dict(lift=.3,sat=.88,blue=.88,warm=.0)),
+'pathfinder_behind':('013ba191f3ef',(285,90,1500,1125),[[(1232,640),(1250,628),(1302,640),(1302,700),(1232,700)],[(1222,690),(1250,690),(1248,760),(1222,792),(1206,786),(1226,756)]],dict(lift=.38,sat=.92,blue=.9,warm=.0)),
 'crew_together':('3a6e623979f5',(636,426,1262,1052),[],dict(lift=.25,sat=.95,blue=.8,warm=.03)),
 }
 def go(n):
