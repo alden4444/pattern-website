@@ -69,8 +69,8 @@
         </dl>
         <div class="stories" data-stories hidden></div>
         <div class="field">
-          <div><img src="/media/bag_tunnel.webp" srcset="/media/bag_tunnel-small.webp 1200w, /media/bag_tunnel.webp 2074w" sizes="(max-width: 860px) 110vw, max(55vw, 100vh)" alt="A Pathfinder loaded with suitcases in an airport baggage tunnel" loading="lazy" width="2074" height="1556" /></div>
-          <div><img src="/media/ramp_loading.webp" srcset="/media/ramp_loading-small.webp 1200w, /media/ramp_loading.webp 2600w" sizes="(max-width: 860px) 110vw, max(46vw, 100vh)" alt="Two Pathfinders on the ramp, full of bags, as two teammates work at a belt loader" loading="lazy" width="2600" height="1950" /></div>
+          <div><img src="/media/baggage_hall.webp" alt="A Pathfinder loaded with suitcases in an airport baggage hall" loading="lazy" width="1088" height="938" /></div>
+          <div><img src="/media/on_the_ramp.webp" srcset="/media/on_the_ramp-small.webp 900w, /media/on_the_ramp.webp 1721w" sizes="(max-width: 860px) 100vw, max(46vw, 74vh)" alt="Two Pathfinders on the ramp, full of bags, as a teammate unloads one of them" loading="lazy" width="1721" height="1753" /></div>
         </div>
       </section>
 
@@ -81,74 +81,30 @@
         </div>
       </section>
 
-      <section class="products pulse" id="pulse" data-products>
-        <div class="products-stage">
-          <header class="pulse-head">
-            <h3 class="name">Pulse OS</h3>
-            <p class="tagline">Turning Airport Information into Action</p>
-            <p class="body">Pulse is a fleet manager for everything that moves on the tarmac.</p>
-          </header>
-          <div class="tabs" data-tabs></div>
-
-          <article class="product module" id="plan">
-            <h4 class="module-name"><a href="#plan">Plan</a></h4>
-            <div class="product-more"><div>
-              <p class="body">The tool integrates with all of your airport data sources and uses advanced simulation &amp; ML to optimize your processes.</p>
-              <ul class="list"><li>Reduce turn time</li><li>Train teams against simulated 'best'</li></ul>
-            </div></div>
-            <div class="panel plan" data-plan></div>
-          </article>
-
-          <article class="product module" id="view">
-            <h4 class="module-name"><a href="#view">View</a></h4>
-            <div class="product-more"><div>
-              <p class="body">Managers see every bag, runner and vehicle live.</p>
-              <ul class="list"><li>Search your tarmac</li></ul>
-            </div></div>
-            <div class="panel views" data-views>
-              <img src="/media/aerial_day.webp" srcset="/media/aerial_day-small.webp 1200w, /media/aerial_day.webp 2880w" sizes="(max-width: 860px) 160vw, max(58vw, 150vh)" alt="An airport terminal and its parked aircraft seen from above" loading="lazy" width="2880" height="1586" />
-              <span class="views-label">Airport Information</span>
-              <div class="views-data"><img src="/media/aerial_data.webp" srcset="/media/aerial_data-small.webp 1200w, /media/aerial_data.webp 2880w" sizes="(max-width: 860px) 160vw, max(58vw, 150vh)" alt="The same terminal as live data, with gates, flights and vehicles labeled" loading="lazy" width="2880" height="1586" /><span class="views-label">Action</span></div>
-              <span class="views-line" aria-hidden="true"></span>
-              <input type="range" min="0" max="100" value="50" step="1" aria-label="Drag to turn airport information into action" />
-              <span class="views-handle" aria-hidden="true"><svg viewBox="0 0 46 30"><path d="M14 3 3 15l11 12M32 3l11 12-11 12" /></svg></span>
-            </div>
-          </article>
-
-          <article class="product module" id="dispatch">
-            <h4 class="module-name"><a href="#dispatch">Dispatch</a></h4>
-            <div class="product-more"><div>
-              <p class="body">Pulse builds optimized multi-stop routes and gives each bag to the best available runner.</p>
-              <ul class="list"><li>Assign efficient pooled missions</li><li>Manage gate change on-the-fly</li></ul>
-            </div></div>
-            <div class="panel dispatch" data-dispatch></div>
-          </article>
-
-          <article class="product module" id="connect">
-            <h4 class="module-name"><a href="#connect">Connect</a></h4>
-            <div class="product-more"><div>
-              <p class="tagline">The Driver Dashboard for your GSE</p>
-              <p class="body">Clear mission directions and turn-by-turn navigation in an aftermarket automotive dashboard</p>
-              <details>
-                <summary>Details</summary>
-                <ul class="list">
-                  <li>Driver Performance &amp; Safety Stats</li>
-                  <li>Equipment Mileage and Maintenance Schedules</li>
-                  <li>Reduce training time with task clarity</li>
-                  <li>Dynamically reroutes with gate changes, hot bags, and more</li>
-                  <li>Eliminate missed bags and meet SLAs</li>
-                </ul>
-              </details>
-            </div></div>
-            <div class="panel handset">
-              <img src="/media/connect-phone.webp" alt="The Connect app on a phone, directing a driver to gate N11 with a map and a task list" loading="lazy" width="1260" height="2604" />
-            </div>
-          </article>
-
+      <section class="row pulse" id="pulse">
+        <div class="row-text">
+          <h3 class="name">Pulse OS</h3>
+          <p class="tagline">Turning Airport Information into Action</p>
+          <p class="body">Pulse is a fleet manager for everything that moves on the tarmac.</p>
+        </div>
+        <div class="panel views" data-views>
+          <img src="/media/aerial_day.webp" srcset="/media/aerial_day-small.webp 1200w, /media/aerial_day.webp 2880w" sizes="(max-width: 860px) 160vw, max(58vw, 150vh)" alt="An airport terminal and its parked aircraft seen from above" loading="lazy" width="2880" height="1586" />
+          <span class="views-label">Airport Information</span>
+          <div class="views-data"><img src="/media/aerial_data.webp" srcset="/media/aerial_data-small.webp 1200w, /media/aerial_data.webp 2880w" sizes="(max-width: 860px) 160vw, max(58vw, 150vh)" alt="The same terminal as live data, with gates, flights and vehicles labeled" loading="lazy" width="2880" height="1586" /><span class="views-label">Action</span></div>
+          <span class="views-line" aria-hidden="true"></span>
+          <input type="range" min="0" max="100" value="50" step="1" aria-label="Drag to turn airport information into action" />
+          <span class="views-handle" aria-hidden="true"><svg viewBox="0 0 46 30"><path d="M14 3 3 15l11 12M32 3l11 12-11 12" /></svg></span>
+        </div>
+        <div class="row-more">
+          <ul class="list"><li>Reduce turn time</li><li>Manage gate change on-the-fly</li><li>Search your tarmac</li></ul>
+          <div class="connect" id="connect">
+            <h3>Connect</h3>
+            <p class="body">The Driver Dashboard for your GSE</p>
+          </div>
         </div>
       </section>
 
-      <div class="cap" style="--cap: #b9d4ff" aria-hidden="true"></div>
+      <div class="cap" style="--cap: var(--sky)" aria-hidden="true"></div>
       <section class="handoff" data-handoff>
         <div class="stage">
           <canvas aria-hidden="true"></canvas>
@@ -165,30 +121,20 @@
           <h3 class="name">Pathfinder</h3>
           <p class="tagline">Robotic Automation for Baggage and Cargo Movement</p>
           <p class="body">Pathfinder improves your ground operations efficiency, quality, and safety with a step function leap</p>
-          <details>
-                <summary>Details</summary>
-                <ul class="list">
-                  <li>Scales rapidly with teleoperation edge-case support</li>
-                  <li>Always-on ISO compliant Safety System</li>
-                  <li>Install in place of expensive, inflexible conveyance infrastructure</li>
-                  <li>Centralize operations teams, improve retention, and expand your hiring pool</li>
-                </ul>
-              </details>
+          <ul class="list"><li>Always-on ISO compliant Safety System</li><li>Install in place of expensive, inflexible conveyance infrastructure</li></ul>
         </div>
-            <div class="panel photo">
-              <img src="/media/robot_loaded.webp" alt="Three Pathfinder robots beside an aircraft, the middle one open and full of suitcases" loading="lazy" width="3000" height="1688" />
-            </div>
+        <div class="panel photo">
+          <img src="/media/robot_loaded.webp" alt="Three Pathfinder robots beside an aircraft, the middle one open and full of suitcases" loading="lazy" width="3000" height="1688" />
+        </div>
       </section>
 
-      <div class="cap" style="--cap: var(--runway)" aria-hidden="true"></div>
-      <section class="sunset" id="about" data-sunset>
-        <div class="stage">
-          <canvas aria-hidden="true"></canvas>
-          <div class="harmony" data-harmony>
-            <h2>We Bring Harmony to Air Operations</h2>
-            <p>There can be a harmonious rhythm to the way the world moves, and we're here to be the conductors.</p>
-          </div>
+      <div class="cap" style="--cap: var(--night)" aria-hidden="true"></div>
+      <section class="about night" id="about">
+        <div class="about-text">
+          <h2>We Bring Harmony to Air Operations</h2>
+          <p class="lead">There can be a harmonious rhythm to the way the world moves, and we're here to be the conductors.</p>
         </div>
+        <svg class="about-mark" viewBox="0 0 2 3" aria-hidden="true"><use href="#mark" /></svg>
       </section>
 
       <section class="row night">
@@ -196,7 +142,7 @@
           <h2>We're on a mission to bring predictability and efficiency to the most demanding, fastest paced, dynamic logistics problems on Earth.</h2>
         </div>
         <div class="panel photo fleet">
-          <img src="/media/pathfinders.webp" srcset="/media/pathfinders-small.webp 1200w, /media/pathfinders.webp 3000w" sizes="(max-width: 860px) 125vw, max(58vw, 112vh)" alt="Three Pathfinder vehicles on an airfield under a bright, cloudy sky" loading="lazy" width="3000" height="2250" />
+          <img src="/media/sorting_hall.webp" alt="An airport baggage hall, with a round baggage carousel overhead" loading="lazy" width="1034" height="1035" />
         </div>
       </section>
 
@@ -206,7 +152,7 @@
           <a class="button light" href="https://wellfound.com/company/pattern-labs-2">Careers</a>
         </div>
         <div class="panel photo crew">
-          <img src="/media/ramp_crew.webp" srcset="/media/ramp_crew-small.webp 1200w, /media/ramp_crew.webp 2343w" sizes="(max-width: 860px) 125vw, max(58vw, 100vh)" alt="Two teammates in high-visibility vests unloading suitcases from Pathfinder vehicles on the ramp" loading="lazy" width="2343" height="1758" />
+          <img src="/media/crew_at_belt.webp" srcset="/media/crew_at_belt-small.webp 900w, /media/crew_at_belt.webp 1446w" sizes="(max-width: 860px) 108vw, 58vw" alt="A teammate in a high-visibility vest lifting a suitcase onto a belt loader" loading="lazy" width="1446" height="1446" />
         </div>
       </section>
     </main>
