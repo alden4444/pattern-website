@@ -65,7 +65,7 @@ export function sunset(host: HTMLElement, calm: boolean) {
 }
 
 /** Side view of a Pathfinder: white box, open cabin of bags, hazard stripe, quarter-circle headlight. */
-export function robot(ctx: CanvasRenderingContext2D, x: number, base: number, u: number, night: number) {
+function robot(ctx: CanvasRenderingContext2D, x: number, base: number, u: number, night: number) {
   ctx.save();
   ctx.translate(x - u * 0.6, base - u * 0.92);
   if (night > 0) {

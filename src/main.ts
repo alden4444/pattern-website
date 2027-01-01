@@ -1,7 +1,7 @@
 import '@fontsource/questrial/latin-400.css';
 import './style.css';
 import { products } from './products';
-import { dispatch, handoff, plan } from './pulse';
+import { connect, dispatch, handoff, plan } from './signs';
 import { stories } from './stories';
 import { sunrise } from './sunrise';
 import { sunset } from './sunset';
@@ -19,6 +19,7 @@ handoff(find('[data-handoff]'), calm);
 products(find('[data-products]'), {
   plan: plan(find('[data-plan]')),
   dispatch: dispatch(find('[data-dispatch]'), calm),
+  connect: connect(find('[data-connect]')),
 });
 
 /* Navigation: clear over the sunrise, then hides on the way down and returns on the way up. */
@@ -47,7 +48,7 @@ const onScroll = () => {
   const y = scrollY;
   const pastSunrise = calm ? y > 40 : sunriseHost.getBoundingClientRect().bottom < innerHeight - 8;
   const night = sunsetHost.getBoundingClientRect().bottom < innerHeight * 0.6;
-  // On arrival there is only the headline. The bar and the rest of the words come in with the first scroll.
+  // On arrival there is only the logo and the headline. The menu and the rest of the words come in with the first scroll.
   root.classList.toggle('moved', y > innerHeight * 0.08 || menu.classList.contains('open'));
   root.classList.toggle('risen', y > innerHeight * (innerWidth > innerHeight ? 0.4 : 0.12));
   nav.classList.toggle('solid', pastSunrise);
