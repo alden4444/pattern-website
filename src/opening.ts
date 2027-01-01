@@ -1,4 +1,4 @@
-import { clamp, lerp, span } from './mark';
+import { clamp, follow, lerp, span } from './mark';
 
 /**
  * The opening of the more serious option. Pattern's ramp video plays inside the logo.
@@ -22,7 +22,7 @@ export function opening(host: HTMLElement, calm: boolean) {
   const words = host.querySelector<HTMLElement>('[data-words]')!;
   const button = host.querySelector<HTMLButtonElement>('[data-pause]')!;
   const videos = [...host.querySelectorAll('video')];
-  let w = 0, h = 0, textEnd = 0, p = -1, near = true, paused = calm, lead = 0, stamp = '';
+  let w = 0, h = 0, textEnd = 0, p = -1, near = true, paused = calm, lead = 0, last = 0, stamp = '';
 
   const measure = () => {
     w = canvas.clientWidth; h = canvas.clientHeight;
@@ -72,12 +72,13 @@ export function opening(host: HTMLElement, calm: boolean) {
   };
 
   const play = (v: HTMLVideoElement) => { void v.play().catch(() => {}); };
-  const tick = () => {
+  const tick = (time: number) => {
     if (!near) return;
     requestAnimationFrame(tick);
     const r = host.getBoundingClientRect();
-    const target = calm ? 0 : clamp(-r.top / Math.max(1, r.height - innerHeight));
-    p = p < 0 ? target : Math.abs(target - p) < 0.0004 ? target : p + (target - p) * 0.14;
+    const target = calm ? 0 : clamp(-r.top / Math.max(1, r.height - h));
+    p = p < 0 ? target : follow(p, target, time - last);
+    last = time;
     const a = videos[lead], b = videos[1 - lead];
     const ready = !calm && a.readyState >= 2 && a.currentTime > 0;
     const left = ready ? a.duration - a.currentTime : Infinity;

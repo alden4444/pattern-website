@@ -1,7 +1,7 @@
 import { drawMark, lerp, span } from './mark';
 import { scene } from './scene';
 
-/** Option 2's drawings: the same ramp as option 1, in true proportions and a narrow palette. Units: a Pathfinder is 180 wide and stands on y = 138. */
+/** The ramp, drawn in true proportions and a narrow palette. Units: a Pathfinder is 180 wide and stands on y = 138. */
 type Ctx = CanvasRenderingContext2D;
 const rect = (c: Ctx, fill: string, x: number, y: number, w: number, h: number, r = 0) => { c.fillStyle = fill; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
 const fill = (c: Ctx, color: string, d: string) => { c.fillStyle = color; c.fill(new Path2D(d)); };
@@ -12,14 +12,9 @@ const shadow = (c: Ctx, x: number, y: number, rx: number, ry: number, a: number)
 const bag = (c: Ctx, x: number, y: number, w: number, h: number, color: string) => { line(c, '#0b1736', 1.5, `M${x + w * 0.36} ${y}v-3h${w * 0.28}v3`); rect(c, color, x, y, w, h, 2.5); };
 const place = (c: Ctx, x: number, base: number, s: number, draw: () => void) => { c.save(); c.translate(x - 90 * s, base - 138 * s); c.scale(s, s); draw(); c.restore(); };
 
-export function pathfinder(c: Ctx, x: number, base: number, s: number, night = 0) {
+function pathfinder(c: Ctx, x: number, base: number, s: number) {
   place(c, x, base, s, () => {
     shadow(c, 90, 139, 98, 5, 0.35);
-    if (night > 0) {
-      const beam = c.createLinearGradient(178, 0, 480, 0);
-      beam.addColorStop(0, `rgba(255,240,200,${0.4 * night})`); beam.addColorStop(1, 'rgba(255,240,200,0)');
-      fill(c, beam as unknown as string, 'M177 108L480 84V150L177 117Z');
-    }
     rect(c, '#1a2747', 98, 4, 74, 94);
     bag(c, 102, 72, 34, 25, '#2c4a86'); bag(c, 139, 76, 30, 21, '#d7e6fe'); bag(c, 104, 50, 30, 19, '#8fa3c4'); bag(c, 137, 53, 32, 20, '#5d9afb'); bag(c, 112, 30, 38, 17, '#4a5d86');
     rect(c, '#f4f7fc', 5, 3, 94, 96);
@@ -27,7 +22,7 @@ export function pathfinder(c: Ctx, x: number, base: number, s: number, night = 0
     drawMark(c, { x: 52, y: 43, size: 19, form: 1, from: '#3581fa', to: '#3581fa' });
     rect(c, '#ffffff', 3, 0, 174, 5, 2); rect(c, '#ffffff', 171, 3, 5, 96);
     rect(c, '#ffffff', 0, 98, 180, 29, 4); rect(c, '#dfe8f6', 0, 117, 180, 10, 4); rect(c, '#ffcb05', 0, 98, 180, 3);
-    fill(c, night > 0.2 ? '#ffe9a8' : '#5d9afb', 'M177 117H164A13 13 0 0 1 177 104Z');
+    fill(c, '#5d9afb', 'M177 117H164A13 13 0 0 1 177 104Z');
     wheel(c, 39, 125, 13); wheel(c, 138, 125, 13);
   });
 }
@@ -70,7 +65,7 @@ function aircraft(c: Ctx, x: number, ground: number, s: number) {
 }
 
 /** One platform, first with a person, then with a Pathfinder behind them. */
-export function handoffRefined(host: HTMLElement, calm: boolean) {
+export function handoff(host: HTMLElement, calm: boolean) {
   const steps = host.querySelectorAll('.step');
   scene(host, host.querySelector('canvas')!, (ctx, w, h, p) => {
     const wide = w > h, y = h * 0.74, cy = y + (h - y) * (wide ? 0.52 : 0.55), s = wide ? Math.min(w / 1360, h / 850) : Math.min(w / 780, h / 1500);
@@ -88,8 +83,6 @@ export function handoffRefined(host: HTMLElement, calm: boolean) {
     for (let x = 0; x < w; x += dash * 1.84) ctx.fillRect(x, cy - 1.5, dash, 3);
 
     runner(ctx, lerp(-0.2 * w, w * (wide ? 0.79 : 0.8), span(p, 0.03, 0.4)), cy, s);
-    pathfinder(ctx, lerp(-0.2 * w, w * (wide ? 0.44 : 0.24), span(p, 0.44, 0.84)), cy, s, 0);
+    pathfinder(ctx, lerp(-0.2 * w, w * (wide ? 0.44 : 0.24), span(p, 0.44, 0.84)), cy, s);
   }, calm ? 1 : null);
 }
-
-export const evening = { sky: [[0, '#ffcb05'], [0.3, '#ffb648'], [0.52, '#e8937a'], [0.72, '#46538c'], [1, '#0b1736']] as [number, string][] };

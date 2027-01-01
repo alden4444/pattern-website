@@ -2,7 +2,7 @@ import '@fontsource/questrial/latin-400.css';
 import './style.css';
 import './option3.css';
 import { footerLights, menuBar, slider } from './controls';
-import { clamp, span } from './mark';
+import { clamp, follow } from './mark';
 import { opening } from './opening';
 import { plan } from './pulse';
 
@@ -24,8 +24,22 @@ new IntersectionObserver(([e], self) => { if (e.isIntersecting) { grow(); self.d
 const nav = find('[data-nav]');
 const isOpen = menuBar(nav, find('.menu-button'), find('#menu'));
 const dark = find('[data-dark]'), line = find('[data-line]');
-const dashes = [...line.querySelectorAll('.dashes span')].filter((d) => d instanceof HTMLElement);
+const dashes = [...line.querySelectorAll<HTMLElement>('.dashes span')];
 const steps = [...line.querySelectorAll('.steps p')];
+
+/* The line fills smoothly from left to right with the scroll. */
+let at = calm ? 1 : 0, last = 0, running = false;
+const paint = (now: number) => {
+  const r = line.getBoundingClientRect();
+  const target = calm ? 1 : clamp((innerHeight * 0.75 - r.top) / (r.height * 0.9));
+  at = follow(at, target, last ? now - last : 16);
+  last = now;
+  const shown = dashes.filter((d) => d.offsetWidth);
+  shown.forEach((d, i) => d.style.setProperty('--fill', String(clamp(at * shown.length - i))));
+  steps.forEach((s, i) => s.classList.toggle('on', at > [0.05, 0.5][i]));
+  running = at !== target;
+  if (running) requestAnimationFrame(paint);
+};
 
 let lastY = scrollY, queued = false;
 const onScroll = () => {
@@ -38,11 +52,7 @@ const onScroll = () => {
     nav.classList.toggle('away', y > lastY && y > 40 && !isOpen());
     lastY = y;
   }
-  const r = line.getBoundingClientRect();
-  const p = calm ? 1 : span(clamp((innerHeight * 0.75 - r.top) / (r.height * 0.9)), 0, 1);
-  const shown = dashes.filter((d) => d.offsetWidth);
-  shown.forEach((d, i) => d.classList.toggle('on', (i + 0.5) / shown.length < p));
-  steps.forEach((s, i) => s.classList.toggle('on', p > [0.05, 0.5][i]));
+  if (!running) { running = true; last = 0; requestAnimationFrame(paint); }
 };
 const queue = () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } };
 addEventListener('scroll', queue, { passive: true });

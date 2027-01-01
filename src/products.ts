@@ -37,8 +37,6 @@ export function products(host: HTMLElement, onShow: Hooks) {
       item.classList.toggle('past', n < i);
       buttons[n].setAttribute('aria-pressed', String(on));
       item.querySelectorAll<HTMLElement>('.product-more, .panel').forEach((x) => (x.inert = !on));
-      const more = item.querySelector('details');
-      if (!on && more) more.open = false;
     });
     if (seen) onShow[items[i].id]?.();
   };

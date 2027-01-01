@@ -1,5 +1,5 @@
 import skyline from './skyline.json';
-import { clamp, drawMark, gradientAt, lerp, mix, span } from './mark';
+import { clamp, drawMark, follow, gradientAt, lerp, mix, span } from './mark';
 
 /**
  * The opening. Pattern's ramp video plays by itself and the airport never moves. With the scroll a sun, built from
@@ -22,7 +22,7 @@ export function sunrise(host: HTMLElement, calm: boolean) {
   const videos = [...host.querySelectorAll('video')];
   const button = host.querySelector<HTMLButtonElement>('[data-pause]')!;
 
-  let w = 0, h = 0, dpr = 1, p = calm ? 0 : -1, near = true, paused = calm, lead = 0, stamp = '';
+  let w = 0, h = 0, dpr = 1, p = calm ? 0 : -1, near = true, paused = calm, lead = 0, last = 0, stamp = '';
 
   const copy = host.querySelector<HTMLElement>('.hero-copy')!;
   const title = copy.querySelector('h1')!;
@@ -140,12 +140,13 @@ export function sunrise(host: HTMLElement, calm: boolean) {
 
   const play = (v: HTMLVideoElement) => { void v.play().catch(() => {}); };
 
-  const tick = () => {
+  const tick = (time: number) => {
     if (!near) return;
     requestAnimationFrame(tick);
     const r = host.getBoundingClientRect();
-    const target = calm ? 0 : clamp(-r.top / Math.max(1, r.height - innerHeight));
-    p = p < 0 ? target : Math.abs(target - p) < 0.0004 ? target : p + (target - p) * 0.14;
+    const target = calm ? 0 : clamp(-r.top / Math.max(1, r.height - h));
+    p = p < 0 ? target : follow(p, target, time - last);
+    last = time;
 
     const a = videos[lead], b = videos[1 - lead];
     const ready = !calm && a.readyState >= 2 && a.currentTime > 0;
