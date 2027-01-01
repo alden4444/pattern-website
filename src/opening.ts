@@ -20,9 +20,8 @@ export function opening(host: HTMLElement, calm: boolean) {
   const ctx = canvas.getContext('2d')!;
   const still = host.querySelector<HTMLImageElement>('.opening-still')!;
   const words = host.querySelector<HTMLElement>('[data-words]')!;
-  const button = host.querySelector<HTMLButtonElement>('[data-pause]')!;
   const videos = [...host.querySelectorAll('video')];
-  let w = 0, h = 0, textEnd = 0, p = -1, near = true, paused = calm, lead = 0, last = 0, stamp = '';
+  let w = 0, h = 0, textEnd = 0, p = -1, near = true, lead = 0, last = 0, stamp = '';
 
   const measure = () => {
     w = canvas.clientWidth; h = canvas.clientHeight;
@@ -82,7 +81,7 @@ export function opening(host: HTMLElement, calm: boolean) {
     const a = videos[lead], b = videos[1 - lead];
     const ready = !calm && a.readyState >= 2 && a.currentTime > 0;
     const left = ready ? a.duration - a.currentTime : Infinity;
-    if (left < FADE && b.paused && !paused) { b.currentTime = 0; play(b); }
+    if (left < FADE && b.paused) { b.currentTime = 0; play(b); }
     const blending = left < FADE && b.readyState >= 2;
     const now = `${p.toFixed(5)}|${ready ? a.currentTime : 'still'}|${blending ? b.currentTime : ''}`;
     if (now === stamp) return;
@@ -93,12 +92,6 @@ export function opening(host: HTMLElement, calm: boolean) {
     if (ready && blending && (a.ended || left < 0.05)) { a.pause(); lead = 1 - lead; }
   };
 
-  button.addEventListener('click', () => {
-    paused = !paused;
-    button.setAttribute('aria-label', paused ? 'Play video' : 'Pause video');
-    button.classList.toggle('stopped', paused);
-    if (paused) videos.forEach((v) => v.pause()); else play(videos[lead]);
-  });
 
   measure();
   new ResizeObserver(measure).observe(canvas);
@@ -106,12 +99,12 @@ export function opening(host: HTMLElement, calm: boolean) {
   new IntersectionObserver(([e]) => {
     const was = near;
     near = e.isIntersecting;
-    if (near) { if (!paused) play(videos[lead]); if (!was) requestAnimationFrame(tick); } else videos.forEach((v) => v.pause());
+    if (near) { if (!calm) play(videos[lead]); if (!was) requestAnimationFrame(tick); } else videos.forEach((v) => v.pause());
   }).observe(host);
   requestAnimationFrame(tick);
 
   if (calm) return;
   const file = `${import.meta.env.BASE_URL}media/${innerWidth > 860 ? 'ramp' : 'ramp-small'}.mp4`;
   videos.forEach((v) => { v.src = file; v.muted = true; v.load(); });
-  videos[0].addEventListener('canplay', () => { if (near && !paused) play(videos[lead]); }, { once: true });
+  videos[0].addEventListener('canplay', () => { if (near) play(videos[lead]); }, { once: true });
 }

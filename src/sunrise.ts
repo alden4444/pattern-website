@@ -23,9 +23,8 @@ export function sunrise(host: HTMLElement, calm: boolean) {
   const layerCtx = layer.getContext('2d')!;
   const poster = host.querySelector<HTMLImageElement>('.stage-still')!;
   const videos = [...host.querySelectorAll('video')];
-  const button = host.querySelector<HTMLButtonElement>('[data-pause]')!;
 
-  let w = 0, h = 0, dpr = 1, p = calm ? 0 : -1, near = true, paused = calm, lead = 0, last = 0, stamp = '';
+  let w = 0, h = 0, dpr = 1, p = calm ? 0 : -1, near = true, lead = 0, last = 0, stamp = '';
 
   const copy = host.querySelector<HTMLElement>('.hero-copy')!;
   const title = copy.querySelector('h1')!;
@@ -154,7 +153,7 @@ export function sunrise(host: HTMLElement, calm: boolean) {
     const a = videos[lead], b = videos[1 - lead];
     const ready = !calm && a.readyState >= 2 && a.currentTime > 0;
     const left = ready ? a.duration - a.currentTime : Infinity;
-    if (left < FADE && b.paused && !paused) { b.currentTime = 0; play(b); }
+    if (left < FADE && b.paused) { b.currentTime = 0; play(b); }
     const blending = left < FADE && b.readyState >= 2;
     const now = `${p.toFixed(5)}|${ready ? a.currentTime : 'poster'}|${blending ? b.currentTime : ''}`;
     if (now === stamp) return;
@@ -165,13 +164,6 @@ export function sunrise(host: HTMLElement, calm: boolean) {
     if (ready && (a.ended || left < 0.05) && blending) { a.pause(); lead = 1 - lead; }
   };
 
-  const setPaused = (stop: boolean) => {
-    paused = stop;
-    button.setAttribute('aria-label', stop ? 'Play video' : 'Pause video');
-    button.classList.toggle('stopped', stop);
-    if (stop) videos.forEach((v) => v.pause()); else play(videos[lead]);
-  };
-  button.addEventListener('click', () => setPaused(!paused));
 
   measure();
   new ResizeObserver(measure).observe(canvas);
@@ -179,7 +171,7 @@ export function sunrise(host: HTMLElement, calm: boolean) {
   new IntersectionObserver(([e]) => {
     const was = near;
     near = e.isIntersecting;
-    if (near) { if (!paused) play(videos[lead]); if (!was) requestAnimationFrame(tick); } else videos.forEach((v) => v.pause());
+    if (near) { if (!calm) play(videos[lead]); if (!was) requestAnimationFrame(tick); } else videos.forEach((v) => v.pause());
   }).observe(host);
   requestAnimationFrame(tick);
 
@@ -187,5 +179,5 @@ export function sunrise(host: HTMLElement, calm: boolean) {
   // Phones get the lighter file. Both players share it, so it only downloads once.
   const file = `${import.meta.env.BASE_URL}media/${innerWidth > 860 ? 'ramp' : 'ramp-small'}.mp4`;
   videos.forEach((v) => { v.src = file; v.muted = true; v.load(); });
-  videos[0].addEventListener('canplay', () => { if (near && !paused) play(videos[lead]); }, { once: true });
+  videos[0].addEventListener('canplay', () => { if (near) play(videos[lead]); }, { once: true });
 }

@@ -13,7 +13,7 @@
 .opening-still { position: absolute; right: var(--pad); top: calc(50% + 44px); translate: 0 -50%; height: min(49.5vw, calc(100svh - 190px)); width: auto; aspect-ratio: 2 / 3; object-fit: cover; object-position: 72% 50%; clip-path: url(#logo-window); }
 .js .opening-still { visibility: hidden; }
 html:not(.js) .opening, .calm .opening { height: 100svh; }
-html:not(.js) .opening :is(canvas, .pause), .calm .pause { display: none; }
+html:not(.js) .opening canvas { display: none; }
 
 /* Numbers */
 .facts { padding: clamp(88px, 9.7vw, 170px) var(--pad) 0; }
