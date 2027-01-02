@@ -1,5 +1,5 @@
 import cv2, numpy as np, sys
-M='/home/alden/pattern-website/public/media/'
+M='/home/alden/Projects/pattern/website/public/media/'
 def one(k):
     o = cv2.imread(f'sr/L{k}.png').astype(np.float32)/255
     L = cv2.cvtColor(o, cv2.COLOR_BGR2GRAY); base = cv2.GaussianBlur(cv2.resize(L,None,fx=.25,fy=.25),(0,0),12); base=cv2.resize(base,(L.shape[1],L.shape[0]))
